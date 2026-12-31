@@ -116,7 +116,7 @@
         <div class="making-grid" style="margin-top:16px">
           <aside class="chat">
             <p class="muted">You</p>
-            <p>Can you show the content status?</p>
+            <p id="user-request">Make the Cippus creator dashboard show what is happening with their content.</p>
             <p class="muted">Layer</p>
             <p>Here’s the current content status in the Cippus dashboard.</p>
             <p><b>One question:</b> Should unpublished items be included in the “All content” count?</p>
@@ -166,6 +166,10 @@
       document.getElementById("go-home").addEventListener("click", showHome);
       document.getElementById("make-form").addEventListener("submit", (event) => {
         event.preventDefault();
+        const idea = document.getElementById("idea").value.trim();
+        if (!idea) return;
+        document.getElementById("user-request").textContent = idea;
+        document.getElementById("making-title").textContent = idea.length > 48 ? idea.slice(0, 45) + "…" : idea;
         showMaking();
       });
       document.getElementById("answer").addEventListener("click", () => {

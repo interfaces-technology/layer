@@ -115,8 +115,8 @@
             </div>
             <aside class="queue">
               <h2>Approvals queue</h2>
-              <button class="card" data-screen="brief" type="button">Approve brief<br /><small>Due today</small></button>
-              <button class="card" data-screen="assure" type="button">Review finding<br /><small>Contrast on checkout</small></button>
+              <button class="card" id="queue-brief" data-screen="brief" type="button">Approve brief<br /><small>Due today</small></button>
+              <button class="card" data-screen="assure" type="button">Review finding<br /><small>Unpublished warning copy</small></button>
             </aside>
           </div>
           <footer class="bar">
@@ -192,6 +192,9 @@
         document.getElementById("waiting").textContent = "2";
         document.getElementById("approve-brief").textContent = "Brief approved";
         document.getElementById("approve-brief").disabled = true;
+        const queueBrief = document.getElementById("queue-brief");
+        queueBrief.innerHTML = "Brief approved<br /><small>Moved to Plan</small>";
+        queueBrief.disabled = true;
       });
       document.getElementById("accept-memory").addEventListener("click", () => {
         document.getElementById("assure-status").textContent = "Accepted into memory.";
