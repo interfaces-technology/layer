@@ -60,6 +60,13 @@ export type T3McpToolSummaryAction =
   | "widget-set"
   | "widget-list"
   | "widget-delete"
+  | "factory-memory-read"
+  | "factory-memory-write"
+  | "factory-memory-delete"
+  | "factory-role-set"
+  | "factory-run-start"
+  | "factory-run-checkpoint"
+  | "factory-run-close"
   | "mcp-server-list"
   | "mcp-server-update"
   | "mcp-server-remove"
@@ -458,6 +465,28 @@ const T3_MCP_TOOL_DEFINITIONS = {
     ["Delete", "Deleting", "Deleted", "a Home Screen widget"],
     "widget-delete",
   ),
+  t3_factory_memory_read: tool(
+    ["Read", "Reading", "Read", "project memory"],
+    "factory-memory-read",
+  ),
+  t3_factory_memory_write: tool(
+    ["Save", "Saving", "Saved", "project memory"],
+    "factory-memory-write",
+  ),
+  t3_factory_memory_delete: tool(
+    ["Delete", "Deleting", "Deleted", "a memory note"],
+    "factory-memory-delete",
+  ),
+  t3_factory_role_set: tool(["Set", "Setting", "Set", "a factory role"], "factory-role-set"),
+  t3_factory_run_start: tool(
+    ["Start", "Starting", "Started", "a factory run"],
+    "factory-run-start",
+  ),
+  t3_factory_run_checkpoint: tool(
+    ["Checkpoint", "Checkpointing", "Checkpointed", "a factory run"],
+    "factory-run-checkpoint",
+  ),
+  t3_factory_run_close: tool(["Close", "Closing", "Closed", "a factory run"], "factory-run-close"),
   t3_mcp_servers_read: tool(["List", "Listing", "Listed", "MCP servers"], "mcp-server-list"),
   t3_mcp_server_update: tool(
     ["Set up", "Setting up", "Set up", "an MCP server"],

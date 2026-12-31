@@ -1666,6 +1666,167 @@ export function summarizeT3ToolCalls(
           );
       break;
     }
+    case "factory-memory-read": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Read project memory ${{ count }} time`,
+                other: part`Read project memory ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to read project memory ${{ count }} time`,
+                other: part`Tried to read project memory ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "factory-memory-write": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Saved project memory ${{ count }} time`,
+                other: part`Saved project memory ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to save project memory ${{ count }} time`,
+                other: part`Tried to save project memory ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "factory-memory-delete": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Deleted a memory note ${{ count }} time`,
+                other: part`Deleted memory notes ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to delete a memory note ${{ count }} time`,
+                other: part`Tried to delete memory notes ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "factory-role-set": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Set a factory role ${{ count }} time`,
+                other: part`Set factory roles ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to set a factory role ${{ count }} time`,
+                other: part`Tried to set factory roles ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "factory-run-start": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Started a factory run ${{ count }} time`,
+                other: part`Started factory runs ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to start a factory run ${{ count }} time`,
+                other: part`Tried to start factory runs ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "factory-run-checkpoint": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Checkpointed a factory run ${{ count }} time`,
+                other: part`Checkpointed factory runs ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to checkpoint a factory run ${{ count }} time`,
+                other: part`Tried to checkpoint factory runs ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
+    case "factory-run-close": {
+      const count = selected.length;
+      label = done
+        ? resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Closed a factory run ${{ count }} time`,
+                other: part`Closed factory runs ${{ count }} times`,
+              },
+            )}`,
+          )
+        : resolve(
+            msg`${plural(
+              { count },
+              {
+                one: part`Tried to close a factory run ${{ count }} time`,
+                other: part`Tried to close factory runs ${{ count }} times`,
+              },
+            )}`,
+          );
+      break;
+    }
     case "theme-set": {
       const count = selected.length;
       label = done

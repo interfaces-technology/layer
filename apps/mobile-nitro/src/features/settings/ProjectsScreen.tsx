@@ -45,6 +45,7 @@ import {
   ToggleRow,
 } from "./controls.tsx";
 import { ProjectRepositoriesSection } from "./ProjectRepositoriesSection.tsx";
+import { ProjectFactorySection } from "./ProjectFactorySection.tsx";
 
 type Navigation = StackNavigationProp<SettingsRoutes & AddProjectRoutes>;
 
@@ -365,6 +366,13 @@ function ProjectOverview(props: { readonly group: ProjectGroup<EnvironmentProjec
           onChange={(archived) => void update({ archived })}
         />
       </GroupedSection>
+      {members[0] === undefined ? null : (
+        <ProjectFactorySection
+          environmentId={members[0].environmentId}
+          projectId={members[0].id}
+          canEdit={members.every(connected)}
+        />
+      )}
       <GroupedSection title={m(msg("Checkouts"))}>
         {members.flatMap((member) => [
           <TextBlock

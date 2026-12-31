@@ -506,6 +506,17 @@ import {
   HomeWidgetListResult,
 } from "./homeWidget.ts";
 import {
+  FactoryCheckpointRunInput,
+  FactoryCloseRunInput,
+  FactoryDeleteNoteInput,
+  FactoryError,
+  FactorySetRoleInput,
+  FactorySnapshot,
+  FactoryStartRunInput,
+  FactorySubscribeInput,
+  FactoryUpsertNoteInput,
+} from "./factory.ts";
+import {
   SecretRequestAnswerInput,
   SecretRequestError,
   SecretStorePastedInput,
@@ -724,6 +735,13 @@ export const WS_METHODS = {
   homeWidgetsSubscribe: "homeWidgets.subscribe",
   homeWidgetsDelete: "homeWidgets.delete",
   homeWidgetsApplyEdits: "homeWidgets.applyEdits",
+  factorySubscribe: "factory.subscribe",
+  factorySetRole: "factory.setRole",
+  factoryUpsertNote: "factory.upsertNote",
+  factoryDeleteNote: "factory.deleteNote",
+  factoryStartRun: "factory.startRun",
+  factoryCheckpointRun: "factory.checkpointRun",
+  factoryCloseRun: "factory.closeRun",
   scheduledTasksUpsert: "scheduledTasks.upsert",
   scheduledTasksSetEnabled: "scheduledTasks.setEnabled",
   scheduledTasksDelete: "scheduledTasks.delete",
@@ -2736,6 +2754,49 @@ const WsHomeWidgetsApplyEditsRpc = Rpc.make(WS_METHODS.homeWidgetsApplyEdits, {
   error: Schema.Union([HomeWidgetError, EnvironmentAuthorizationError]),
 });
 
+const WsFactorySubscribeRpc = Rpc.make(WS_METHODS.factorySubscribe, {
+  payload: FactorySubscribeInput,
+  success: FactorySnapshot,
+  error: Schema.Union([FactoryError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
+const WsFactorySetRoleRpc = Rpc.make(WS_METHODS.factorySetRole, {
+  payload: FactorySetRoleInput,
+  success: FactorySnapshot,
+  error: Schema.Union([FactoryError, EnvironmentAuthorizationError]),
+});
+
+const WsFactoryUpsertNoteRpc = Rpc.make(WS_METHODS.factoryUpsertNote, {
+  payload: FactoryUpsertNoteInput,
+  success: FactorySnapshot,
+  error: Schema.Union([FactoryError, EnvironmentAuthorizationError]),
+});
+
+const WsFactoryDeleteNoteRpc = Rpc.make(WS_METHODS.factoryDeleteNote, {
+  payload: FactoryDeleteNoteInput,
+  success: FactorySnapshot,
+  error: Schema.Union([FactoryError, EnvironmentAuthorizationError]),
+});
+
+const WsFactoryStartRunRpc = Rpc.make(WS_METHODS.factoryStartRun, {
+  payload: FactoryStartRunInput,
+  success: FactorySnapshot,
+  error: Schema.Union([FactoryError, EnvironmentAuthorizationError]),
+});
+
+const WsFactoryCheckpointRunRpc = Rpc.make(WS_METHODS.factoryCheckpointRun, {
+  payload: FactoryCheckpointRunInput,
+  success: FactorySnapshot,
+  error: Schema.Union([FactoryError, EnvironmentAuthorizationError]),
+});
+
+const WsFactoryCloseRunRpc = Rpc.make(WS_METHODS.factoryCloseRun, {
+  payload: FactoryCloseRunInput,
+  success: FactorySnapshot,
+  error: Schema.Union([FactoryError, EnvironmentAuthorizationError]),
+});
+
 const WsGuestShareCreateRpc = Rpc.make(WS_METHODS.guestShareCreate, {
   payload: GuestShareCreateInput,
   success: GuestShareCreateResult,
@@ -2901,6 +2962,13 @@ export const WsRpcGroup = RpcGroup.make(
   WsHomeWidgetsSubscribeRpc,
   WsHomeWidgetsDeleteRpc,
   WsHomeWidgetsApplyEditsRpc,
+  WsFactorySubscribeRpc,
+  WsFactorySetRoleRpc,
+  WsFactoryUpsertNoteRpc,
+  WsFactoryDeleteNoteRpc,
+  WsFactoryStartRunRpc,
+  WsFactoryCheckpointRunRpc,
+  WsFactoryCloseRunRpc,
   WsScheduledTasksUpsertRpc,
   WsScheduledTasksSetEnabledRpc,
   WsScheduledTasksDeleteRpc,

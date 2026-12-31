@@ -1746,6 +1746,10 @@ export function createServerEnvironmentAtoms<R, E>(
       label: "environment-data:server:home-widgets:live",
       tag: WS_METHODS.homeWidgetsSubscribe,
     }),
+    factoryLive: createEnvironmentRpcSubscriptionAtomFamily(runtime, {
+      label: "environment-data:server:factory:live",
+      tag: WS_METHODS.factorySubscribe,
+    }),
     // A cold transcript scan is measured in seconds, so persist settled daily summaries
     // locally and keep results warm across window switches and revisits. Automatic reads
     // allow the server to reuse a recent superset scan; explicit Refresh forces a fresh scan.
@@ -2111,6 +2115,42 @@ export function createServerEnvironmentAtoms<R, E>(
     deleteHomeWidget: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:home-widget:delete",
       tag: WS_METHODS.homeWidgetsDelete,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    setFactoryRole: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:factory:set-role",
+      tag: WS_METHODS.factorySetRole,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    upsertFactoryNote: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:factory:upsert-note",
+      tag: WS_METHODS.factoryUpsertNote,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    deleteFactoryNote: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:factory:delete-note",
+      tag: WS_METHODS.factoryDeleteNote,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    startFactoryRun: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:factory:start-run",
+      tag: WS_METHODS.factoryStartRun,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    checkpointFactoryRun: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:factory:checkpoint-run",
+      tag: WS_METHODS.factoryCheckpointRun,
+      scheduler: configScheduler,
+      concurrency: configConcurrency,
+    }),
+    closeFactoryRun: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:factory:close-run",
+      tag: WS_METHODS.factoryCloseRun,
       scheduler: configScheduler,
       concurrency: configConcurrency,
     }),

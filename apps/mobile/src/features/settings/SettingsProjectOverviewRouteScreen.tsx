@@ -25,6 +25,7 @@ import { Platform, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { projectEnvironment } from "../../state/projects";
+import { ProjectFactorySection } from "./ProjectFactorySection";
 import { appAtomRegistry } from "../../state/atom-registry";
 import { environmentShell } from "../../state/shell";
 import { environmentThreadShells } from "../../state/threads";
@@ -414,6 +415,11 @@ function ProjectOverviewContent(props: {
         </SettingsSection>
       ) : null}
 
+      <ProjectFactorySection
+        environmentId={representative.environmentId}
+        projectId={representative.id}
+        canEdit
+      />
       <SettingsSection title={gt`Checkouts`}>
         {props.members.map((member, index) => {
           const environment = props.environments.find(
