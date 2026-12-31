@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layer Studio · prototype</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --paper: #f7f3eb;
+        --card: #fffdf8;
+        --ink: #1c1a16;
+        --muted: #6d675d;
+        --line: #e4dccf;
+        --cobalt: #2457c5;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); }
+      body { font: 16px/1.45 ui-sans-serif, system-ui, sans-serif; }
+      button, textarea { font: inherit; }
+      .app { min-height: 100vh; display: grid; grid-template-columns: 180px 1fr; }
+      .nav { padding: 22px 14px; }
+      .brand { font-weight: 700; margin-bottom: 22px; }
+      .nav a, .nav button {
+        display: block; width: 100%; text-align: left; text-decoration: none; color: inherit;
+        background: transparent; border: 0; border-radius: 10px; padding: 10px 12px; cursor: pointer;
+      }
+      .nav .active { background: #ece6da; }
+      .home, .making { display: none; padding: 36px 32px 28px; }
+      .home.open, .making.open { display: block; }
+      h1 { font-size: 48px; line-height: 1.05; margin: 24px 0 8px; }
+      .muted { color: var(--muted); }
+      .composer, .recent article, .ready, .preview, .chat, .evidence {
+        background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      }
+      .composer { padding: 16px; max-width: 640px; }
+      textarea {
+        width: 100%; min-height: 92px; border: 0; resize: none; background: transparent; outline: none;
+      }
+      .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+      .primary, .ghost {
+        border-radius: 12px; padding: 10px 14px; border: 1px solid var(--line); background: white; cursor: pointer;
+      }
+      .primary { background: var(--cobalt); color: white; border-color: var(--cobalt); }
+      .home-grid { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 24px; }
+      .ready { padding: 14px; margin-bottom: 10px; }
+      .recent { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 640px; margin-top: 28px; }
+      .recent article { padding: 14px; }
+      .making-grid { display: grid; grid-template-columns: 240px minmax(0, 1fr) 240px; gap: 14px; min-height: 70vh; }
+      .chat, .evidence, .preview { padding: 14px; }
+      .dash { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+      .dash div { background: #f4efe6; border-radius: 10px; padding: 10px; }
+      .dash b { display: block; font-size: 22px; }
+      .strip {
+        display: flex; justify-content: space-between; gap: 12px; align-items: center;
+        margin-top: 16px; flex-wrap: wrap;
+      }
+      .steps { display: flex; gap: 10px; }
+      .steps span { color: var(--muted); }
+      .steps .on { color: var(--cobalt); font-weight: 650; }
+      @media (max-width: 980px) {
+        .app, .home-grid, .making-grid, .recent, .dash { grid-template-columns: 1fr; }
+        h1 { font-size: 36px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="nav">
+        <div class="brand">Layer</div>
+        <a href="./index.html">All directions</a>
+        <button class="active" id="go-home" type="button">Home</button>
+        <button type="button">Projects</button>
+        <button type="button">Devices</button>
+      </aside>
+
+      <section class="home open" id="home">
+        <div class="home-grid">
+          <div>
+            <h1>What should we make?</h1>
+            <p class="muted">Your studio for ideas, builds, and connected devices.</p>
+            <form class="composer" id="make-form">
+              <textarea id="idea" placeholder="Describe what you want to make…">Make the Cippus creator dashboard show what is happening with their content.</textarea>
+              <div class="row">
+                <span class="muted">Studio</span>
+                <button class="primary" type="submit">Make</button>
+              </div>
+            </form>
+            <div class="recent">
+              <article>
+                <b>Cippus</b>
+                <p class="muted">Creator dashboard for content status.</p>
+              </article>
+              <article>
+                <b>PORT wallet</b>
+                <p class="muted">A simpler way to hold and send value.</p>
+              </article>
+            </div>
+          </div>
+          <aside>
+            <div class="ready"><b>Studio ready</b><br /><span class="muted">Ready for your next idea</span></div>
+            <div class="ready"><b>Claude Code connected</b><br /><span class="muted">Connected via API</span></div>
+            <div class="ready"><b>Mac Mini online</b><br /><span class="muted">Ready to build</span></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="making" id="making">
+        <div class="row">
+          <div>
+            <div class="muted">Making</div>
+            <b id="making-title">Cippus dashboard</b>
+          </div>
+          <div class="muted" id="making-status">Checking</div>
+        </div>
+        <div class="making-grid" style="margin-top:16px">
+          <aside class="chat">
+            <p class="muted">You</p>
+            <p>Can you show the content status?</p>
+            <p class="muted">Layer</p>
+            <p>Here’s the current content status in the Cippus dashboard.</p>
+            <p><b>One question:</b> Should unpublished items be included in the “All content” count?</p>
+            <button class="ghost" id="answer" type="button">Only published</button>
+            <p class="muted" id="answer-note" hidden>All content now counts published items only.</p>
+          </aside>
+          <div class="preview">
+            <div class="row"><b>Cippus</b><span class="muted">Last 7 days</span></div>
+            <div class="dash">
+              <div><span class="muted">All content</span><b id="all-count">128</b></div>
+              <div><span class="muted">Published</span><b>96</b></div>
+              <div><span class="muted">Unpublished</span><b>32</b></div>
+              <div><span class="muted">Drafts</span><b>18</b></div>
+            </div>
+            <p class="muted">Content by type · pages, posts, landing pages, authors.</p>
+          </div>
+          <aside class="evidence">
+            <b>Evidence</b>
+            <p>All tests passed · 12/12</p>
+            <p class="muted">Content counts match the data source. Layout matches the design system.</p>
+          </aside>
+        </div>
+        <div class="strip">
+          <div class="steps">
+            <span>Brief</span>
+            <span>Build</span>
+            <span class="on" id="step-check">Check</span>
+          </div>
+          <div class="row">
+            <button class="ghost" id="looks-right" type="button">Looks right</button>
+            <button class="primary" id="change-this" type="button">Change this</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <script>
+      const home = document.getElementById("home");
+      const making = document.getElementById("making");
+      function showHome() {
+        home.classList.add("open");
+        making.classList.remove("open");
+      }
+      function showMaking() {
+        home.classList.remove("open");
+        making.classList.add("open");
+      }
+      document.getElementById("go-home").addEventListener("click", showHome);
+      document.getElementById("make-form").addEventListener("submit", (event) => {
+        event.preventDefault();
+        showMaking();
+      });
+      document.getElementById("answer").addEventListener("click", () => {
+        document.getElementById("all-count").textContent = "96";
+        document.getElementById("answer").hidden = true;
+        document.getElementById("answer-note").hidden = false;
+      });
+      document.getElementById("looks-right").addEventListener("click", () => {
+        document.getElementById("making-status").textContent = "Accepted";
+        document.getElementById("looks-right").textContent = "Accepted";
+        document.getElementById("looks-right").disabled = true;
+      });
+      document.getElementById("change-this").addEventListener("click", () => {
+        document.getElementById("making-status").textContent = "Waiting for your change";
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layer Factory Floor · prototype</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --paper: #f4efe6;
+        --card: #fffdf8;
+        --ink: #1d1b16;
+        --muted: #6b655b;
+        --line: #ddd4c4;
+        --green: #215c3a;
+        --green-soft: #e5f0e8;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); }
+      body { font: 14px/1.45 ui-sans-serif, system-ui, sans-serif; }
+      button { font: inherit; cursor: pointer; }
+      .app { min-height: 100vh; display: grid; grid-template-columns: 200px 1fr; }
+      .nav { border-right: 1px solid var(--line); padding: 18px 12px; background: #f7f2ea; }
+      .brand { font-weight: 700; margin: 0 8px 18px; }
+      .nav button, .nav a {
+        display: block; width: 100%; text-align: left; text-decoration: none; color: inherit;
+        background: transparent; border: 0; border-radius: 8px; padding: 8px 10px;
+      }
+      .nav button.active { background: var(--green-soft); }
+      .main { padding: 22px; }
+      .top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+      h1 { margin: 0; font-size: 28px; }
+      .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0; }
+      .stat, .card, .queue, .col {
+        background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px;
+      }
+      .stat b { display: block; font-size: 28px; }
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; }
+      .line { display: grid; grid-template-columns: repeat(6, minmax(120px, 1fr)); gap: 8px; overflow: auto; }
+      .station h2 { margin: 0 0 8px; font-size: 13px; }
+      .card { display: block; width: 100%; margin-bottom: 8px; cursor: pointer; text-align: left; }
+      .card small, .muted { color: var(--muted); }
+      .queue h2 { margin-top: 0; font-size: 14px; }
+      .primary, .ghost {
+        border-radius: 8px; padding: 9px 12px; border: 1px solid var(--line); background: white;
+      }
+      .primary { background: var(--green); color: white; border-color: var(--green); }
+      .screen { display: none; }
+      .screen.open { display: block; }
+      .bench { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+      .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+      .check { color: var(--green); }
+      .back { color: var(--ink); }
+      footer.bar {
+        margin-top: 18px; display: flex; gap: 16px; color: var(--muted); font-size: 13px;
+      }
+      @media (max-width: 980px) {
+        .app, .layout, .bench, .stats { grid-template-columns: 1fr; }
+        .line { grid-template-columns: 1fr 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <aside class="nav">
+        <div class="brand">Layer</div>
+        <a href="./index.html">All directions</a>
+        <button class="active" data-screen="floor" type="button">Factory Floor</button>
+        <button data-screen="brief" type="button">Work orders</button>
+        <button data-screen="assure" type="button">Assure</button>
+      </aside>
+      <div class="main">
+        <section class="screen open" id="floor">
+          <div class="top">
+            <div>
+              <div class="muted">Interfaces</div>
+              <h1>Factory Floor</h1>
+            </div>
+          </div>
+          <div class="stats">
+            <div class="stat"><span class="muted">Accepted this week</span><b>11</b></div>
+            <div class="stat"><span class="muted">Waiting on you</span><b id="waiting">3</b></div>
+            <div class="stat"><span class="muted">Running</span><b>6</b></div>
+          </div>
+          <div class="layout">
+            <div>
+              <div class="muted" style="margin-bottom:8px">Production line</div>
+              <div class="line">
+                <div class="station">
+                  <h2>Intake · 2</h2>
+                  <button class="card" data-screen="brief" type="button">Make the dashboard show content status<br /><small>New · just now</small></button>
+                </div>
+                <div class="station">
+                  <h2>Brief · 1</h2>
+                  <button class="card" data-screen="brief" type="button">Cippus visibility<br /><small id="brief-state">Awaiting approval</small></button>
+                </div>
+                <div class="station">
+                  <h2>Plan · 0</h2>
+                  <div class="card muted">No work in plan</div>
+                </div>
+                <div class="station">
+                  <h2>Build · 2</h2>
+                  <div class="card">Homepage redesign<br /><small>In progress · 2h</small></div>
+                  <div class="card">Mobile checkout<br /><small>In progress · 45m</small></div>
+                </div>
+                <div class="station">
+                  <h2>Assure · 1</h2>
+                  <button class="card" data-screen="assure" type="button">Dashboard content status<br /><small>Independent review</small></button>
+                </div>
+                <div class="station">
+                  <h2>Ship · 0</h2>
+                  <div class="card muted">Ready after accept</div>
+                </div>
+              </div>
+            </div>
+            <aside class="queue">
+              <h2>Approvals queue</h2>
+              <button class="card" data-screen="brief" type="button">Approve brief<br /><small>Due today</small></button>
+              <button class="card" data-screen="assure" type="button">Review finding<br /><small>Contrast on checkout</small></button>
+            </aside>
+          </div>
+          <footer class="bar">
+            <span>Mac Mini home</span>
+            <span>Cloud workers 4</span>
+            <span>Connections ready</span>
+          </footer>
+        </section>
+
+        <section class="screen" id="brief">
+          <div class="muted">Work order · Brief</div>
+          <h1>Cippus visibility</h1>
+          <div class="col" style="margin-top:16px">
+            <p><b>Original request, preserved</b><br />Make the creator dashboard show what is happening with their content.</p>
+            <p><b>Compiled brief</b><br />Build a creator dashboard that surfaces real-time status of their content. Keep it simple, actionable, and founder-facing.</p>
+            <p><b>Acceptance criteria</b></p>
+            <p class="check">Dashboard reflects content lifecycle and status accurately</p>
+            <p class="check">Progress and blockers are visible at a glance</p>
+            <p class="check">Creator can understand what happens next</p>
+            <div class="actions">
+              <button class="primary" id="approve-brief" type="button">Approve brief</button>
+              <button class="ghost" data-screen="floor" type="button">Back to floor</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="assure">
+          <div class="muted">Work order · Assure · In review</div>
+          <h1>Dashboard content status</h1>
+          <div class="bench" style="margin-top:16px">
+            <div class="col">
+              <b>1. Original founder request</b>
+              <p>Make the creator dashboard show what is happening with their content.</p>
+              <p><b>Compiled brief</b><br />Surface real-time content status, progress, and next steps.</p>
+              <p class="check">All criteria listed for review</p>
+            </div>
+            <div class="col">
+              <b>2. Actual evidence</b>
+              <p>Tests: 12 of 12 passed</p>
+              <p>Changed UI files: CreatorDashboard, ContentStatusCard, StatusSummary</p>
+              <div class="card">Preview: published 96 · unpublished 32 · drafts 18</div>
+            </div>
+            <div class="col">
+              <b>3. Independent assurance</b>
+              <p>Reviewer is not the implementer.</p>
+              <p>Low severity: unpublished warning copy is shown to creators.</p>
+              <p>Verdict: no blocking issues.</p>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="ghost" id="return-build" type="button">Return to Build</button>
+            <button class="primary" id="accept-memory" type="button">Accept into memory</button>
+            <button class="ghost" id="hold" type="button">Hold</button>
+            <button class="ghost" data-screen="floor" type="button">Back to floor</button>
+          </div>
+          <p class="muted" id="assure-status">Quality is built, then inspected.</p>
+        </section>
+      </div>
+    </div>
+    <script>
+      const screens = document.querySelectorAll(".screen");
+      function show(id) {
+        screens.forEach((screen) => screen.classList.toggle("open", screen.id === id));
+        document.querySelectorAll(".nav button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.screen === id);
+        });
+      }
+      document.querySelectorAll("[data-screen]").forEach((el) => {
+        el.addEventListener("click", () => show(el.dataset.screen));
+      });
+      document.getElementById("approve-brief").addEventListener("click", () => {
+        document.getElementById("brief-state").textContent = "Approved";
+        document.getElementById("waiting").textContent = "2";
+        document.getElementById("approve-brief").textContent = "Brief approved";
+        document.getElementById("approve-brief").disabled = true;
+      });
+      document.getElementById("accept-memory").addEventListener("click", () => {
+        document.getElementById("assure-status").textContent = "Accepted into memory.";
+      });
+      document.getElementById("return-build").addEventListener("click", () => {
+        document.getElementById("assure-status").textContent = "Returned to Build.";
+      });
+      document.getElementById("hold").addEventListener("click", () => {
+        document.getElementById("assure-status").textContent = "Held for more information.";
+      });
+    </script>
+  </body>
+</html>
