@@ -57,7 +57,7 @@ T3 Code is an open-source control plane for coding agents. It gives the coding a
 - [Source control](./source-control.md) — GitHub, GitLab, Forgejo/Gitea, Bitbucket, Azure DevOps, GitCafe, Cursor Origin, Linear and Jira issues, PR review guides, stacks, and PR watching.
 - [Activity log](./activity-log.md) — Inspecting tool calls, hiding work logs / Zen mode, and screen reader announcements.
 - [Subagents and delegation](./subagents.md) — Parallel T3-delegated and provider-native subagents.
-- [Factory memory and roles](./factory.md) — Project memory, role models, and factory runs.
+- [Project memory](./factory.md) — What a project remembers and who does the work.
 - [Context in portable handoffs](./portable-handoffs.md) — How conversation context transfers across provider switches and forks.
 - [Files in question answers](./question-attachments.md) — Attaching files and images when answering agent questions.
 - [Terminal](./terminal.md) — Integrated host terminals, scrollback limits, custom shells, and fish config.
@@ -114,7 +114,7 @@ T3 Code is an open-source control plane for coding agents. It gives the coding a
 ### Operations, monitoring & admin
 
 - [Running T3 Code in the background](./background-service.md) — Background user service, `service.env`, Linux OOM protection, and `t3 doctor`.
-- [Updating T3 Code](./updating.md) — Updating desktop, servers, providers, Stable/Nightly tracks, and restart continuation.
+- [Updating Layer](./updating.md) — Updating the app, computers, and agents.
 - [Usage and limits](./usage.md) — Token/cost tracking, custom model pricing, pooled subscription quotas, CLIProxyAPI hubs, and HTTP quota sources.
 - [Maintenance, power, and diagnostics](./diagnostics.md) — Background activity profiles, keep awake, Diagnostics UI, and `t3 trace`.
 - [CLI reference (`t3`)](./cli.md) — Complete overview of `t3` subcommands.

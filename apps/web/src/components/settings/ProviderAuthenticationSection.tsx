@@ -217,13 +217,12 @@ export function ProviderAuthenticationSection({
             >
               <SelectTrigger size="sm" aria-label={gt`Sign-in method`} className="w-auto min-w-44!">
                 <SelectValue>
-                  {auth?.methods?.find((method) => method.id === methodId)?.name ??
-                    gt`Provider default`}
+                  {auth?.methods?.find((method) => method.id === methodId)?.name ?? gt`Default`}
                 </SelectValue>
               </SelectTrigger>
               <SelectPopup>
                 <SelectItem value="">
-                  <T>Provider default</T>
+                  <T>Default</T>
                 </SelectItem>
                 {auth?.methods?.map((method) => (
                   <SelectItem key={method.id} value={method.id}>

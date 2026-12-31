@@ -1,4 +1,10 @@
 import { useAtomValue } from "@effect/atom-react";
+import {
+  factoryNoteKindLabel,
+  factoryRoleLabel,
+  factoryRunStatusLabel,
+} from "@t3tools/client-runtime/factory-presentation";
+import { resolveProviderInstanceDisplayName } from "@t3tools/client-runtime/state/provider-instance-display";
 import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import {
   FACTORY_ROLES,
@@ -7,25 +13,29 @@ import {
   type FactorySnapshot,
 } from "@t3tools/contracts/factory";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useState } from "react";
-import { T, useGT } from "gt-react";
+import { T, useGT, useMessages } from "gt-react";
 
 import { useAtomCommand } from "../../state/use-atom-command";
-import { serverEnvironment } from "../../state/server";
+import { providersIgnoringCheckedAtAtom, serverEnvironment } from "../../state/server";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Textarea } from "../ui/textarea";
 import { SettingsRow, SettingsSection } from "./settingsLayout";
 
 const NOTE_KINDS: ReadonlyArray<FactoryNoteKind> = [
+  "note",
   "decision",
   "constraint",
   "question",
   "lesson",
   "evidence",
-  "note",
 ];
+
+const NONE = "__none__";
 
 export function ProjectFactorySettings(props: {
   readonly environmentId: EnvironmentId;
@@ -33,6 +43,7 @@ export function ProjectFactorySettings(props: {
   readonly canEdit: boolean;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const query = useAtomValue(
     serverEnvironment.factoryLive({
       environmentId: props.environmentId,
@@ -40,6 +51,9 @@ export function ProjectFactorySettings(props: {
     }),
   );
   const snapshot = AsyncResult.getOrElse(query, () => null);
+  const providers = useAtomValue(providersIgnoringCheckedAtAtom(props.environmentId)).filter(
+    (provider) => provider.installed && provider.enabled,
+  );
   const setRole = useAtomCommand(serverEnvironment.setFactoryRole, "factory role");
   const upsertNote = useAtomCommand(serverEnvironment.upsertFactoryNote, "factory note");
   const deleteNote = useAtomCommand(serverEnvironment.deleteFactoryNote, "factory note delete");
@@ -48,7 +62,7 @@ export function ProjectFactorySettings(props: {
 
   const [noteTitle, setNoteTitle] = useState("");
   const [noteBody, setNoteBody] = useState("");
-  const [noteKind, setNoteKind] = useState<FactoryNoteKind>("decision");
+  const [noteKind, setNoteKind] = useState<FactoryNoteKind>("note");
   const [runTitle, setRunTitle] = useState("");
   const [runBrief, setRunBrief] = useState("");
   const [outcome, setOutcome] = useState("");
@@ -59,12 +73,13 @@ export function ProjectFactorySettings(props: {
 
   return (
     <SettingsSection
-      title={gt`Factory`}
-      description={gt`Project memory, role models, and factory runs stay with this project.`}
+      title={gt`Project memory`}
+      description={gt`Layer remembers decisions and who does the work on this project.`}
     >
       <div className="flex flex-col gap-4 px-3 py-3 sm:px-4">
         <RoleEditor
           snapshot={snapshot}
+          providers={providers}
           canEdit={props.canEdit}
           onSave={(role, providerInstanceId, model) =>
             void setRole({
@@ -84,7 +99,7 @@ export function ProjectFactorySettings(props: {
 
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium text-foreground">
-            <T>Memory</T>
+            <T>What this project remembers</T>
           </p>
           {snapshot?.notes.length ? (
             <ul className="flex flex-col gap-2">
@@ -94,7 +109,7 @@ export function ProjectFactorySettings(props: {
                     <div>
                       <p className="text-sm font-medium">{note.title}</p>
                       <p className="text-xs text-muted-foreground">
-                        {note.kind} · {note.status}
+                        {factoryNoteKindLabel(note.kind, m)}
                       </p>
                       {note.body ? <p className="mt-1 text-sm">{note.body}</p> : null}
                     </div>
@@ -118,7 +133,7 @@ export function ProjectFactorySettings(props: {
             </ul>
           ) : (
             <p className="text-sm text-muted-foreground">
-              <T>No memory notes yet.</T>
+              <T>Nothing remembered yet.</T>
             </p>
           )}
           {props.canEdit ? (
@@ -126,8 +141,8 @@ export function ProjectFactorySettings(props: {
               <Input
                 value={noteTitle}
                 onChange={(event) => setNoteTitle(event.target.value)}
-                placeholder={gt`Note title`}
-                aria-label={gt`Note title`}
+                placeholder={gt`Title`}
+                aria-label={gt`Title`}
               />
               <Textarea
                 value={noteBody}
@@ -135,18 +150,23 @@ export function ProjectFactorySettings(props: {
                 placeholder={gt`What should this project remember?`}
                 aria-label={gt`Note body`}
               />
-              <div className="flex flex-wrap gap-2">
-                {NOTE_KINDS.map((kind) => (
-                  <Button
-                    key={kind}
-                    size="sm"
-                    variant={noteKind === kind ? "default" : "outline"}
-                    onClick={() => setNoteKind(kind)}
-                  >
-                    {kind}
-                  </Button>
-                ))}
-              </div>
+              <Select
+                value={noteKind}
+                onValueChange={(value) => {
+                  if (typeof value === "string") setNoteKind(value as FactoryNoteKind);
+                }}
+              >
+                <SelectTrigger size="sm" aria-label={gt`Kind`}>
+                  <SelectValue>{factoryNoteKindLabel(noteKind, m)}</SelectValue>
+                </SelectTrigger>
+                <SelectPopup>
+                  {NOTE_KINDS.map((kind) => (
+                    <SelectItem key={kind} hideIndicator value={kind}>
+                      {factoryNoteKindLabel(kind, m)}
+                    </SelectItem>
+                  ))}
+                </SelectPopup>
+              </Select>
               <Button
                 size="sm"
                 disabled={noteTitle.trim() === ""}
@@ -166,7 +186,7 @@ export function ProjectFactorySettings(props: {
                   });
                 }}
               >
-                <T>Save note</T>
+                <T>Remember this</T>
               </Button>
             </div>
           ) : null}
@@ -174,14 +194,16 @@ export function ProjectFactorySettings(props: {
 
         <div className="flex flex-col gap-2">
           <p className="text-sm font-medium text-foreground">
-            <T>Runs</T>
+            <T>Work</T>
           </p>
           {snapshot?.runs.length ? (
             <ul className="flex flex-col gap-2">
               {snapshot.runs.map((run) => (
                 <li key={run.id} className="rounded-lg border border-border px-3 py-2">
                   <p className="text-sm font-medium">{run.title}</p>
-                  <p className="text-xs text-muted-foreground">{run.status}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {factoryRunStatusLabel(run.status, m)}
+                  </p>
                   <p className="mt-1 text-sm">{run.brief}</p>
                   {run.outcome ? <p className="mt-1 text-sm">{run.outcome}</p> : null}
                 </li>
@@ -189,7 +211,7 @@ export function ProjectFactorySettings(props: {
             </ul>
           ) : (
             <p className="text-sm text-muted-foreground">
-              <T>No factory runs yet.</T>
+              <T>No work started yet.</T>
             </p>
           )}
           {props.canEdit && activeRun === undefined ? (
@@ -197,14 +219,14 @@ export function ProjectFactorySettings(props: {
               <Input
                 value={runTitle}
                 onChange={(event) => setRunTitle(event.target.value)}
-                placeholder={gt`Run title`}
-                aria-label={gt`Run title`}
+                placeholder={gt`What should we do?`}
+                aria-label={gt`Work title`}
               />
               <Textarea
                 value={runBrief}
                 onChange={(event) => setRunBrief(event.target.value)}
-                placeholder={gt`What should this run accomplish?`}
-                aria-label={gt`Run brief`}
+                placeholder={gt`Describe the outcome.`}
+                aria-label={gt`Work brief`}
               />
               <Button
                 size="sm"
@@ -223,7 +245,7 @@ export function ProjectFactorySettings(props: {
                   });
                 }}
               >
-                <T>Start run</T>
+                <T>Start</T>
               </Button>
             </div>
           ) : null}
@@ -232,8 +254,8 @@ export function ProjectFactorySettings(props: {
               <Textarea
                 value={outcome}
                 onChange={(event) => setOutcome(event.target.value)}
-                placeholder={gt`Closeout outcome`}
-                aria-label={gt`Closeout outcome`}
+                placeholder={gt`What was finished?`}
+                aria-label={gt`What was finished?`}
               />
               <Button
                 size="sm"
@@ -250,7 +272,7 @@ export function ProjectFactorySettings(props: {
                   }).then(() => setOutcome(""));
                 }}
               >
-                <T>Accept and close run</T>
+                <T>Mark done</T>
               </Button>
             </div>
           ) : null}
@@ -262,14 +284,15 @@ export function ProjectFactorySettings(props: {
 
 function RoleEditor(props: {
   readonly snapshot: FactorySnapshot | null;
+  readonly providers: ReadonlyArray<ServerProvider>;
   readonly canEdit: boolean;
   readonly onSave: (role: FactoryRole, providerInstanceId: string, model: string) => void;
 }) {
-  const gt = useGT();
+  const m = useMessages();
   return (
     <div className="flex flex-col gap-2">
       <p className="text-sm font-medium text-foreground">
-        <T>Roles</T>
+        <T>Who does the work</T>
       </p>
       {FACTORY_ROLES.map((role) => {
         const binding = props.snapshot?.roles.find((entry) => entry.role === role);
@@ -277,10 +300,11 @@ function RoleEditor(props: {
           <RoleRow
             key={`${role}:${binding?.providerInstanceId ?? ""}:${binding?.model ?? ""}`}
             role={role}
+            roleLabel={factoryRoleLabel(role, m)}
+            providers={props.providers}
             providerInstanceId={binding?.providerInstanceId ?? ""}
             model={binding?.model ?? ""}
             canEdit={props.canEdit}
-            saveLabel={gt`Save role`}
             onSave={props.onSave}
           />
         );
@@ -291,44 +315,86 @@ function RoleEditor(props: {
 
 function RoleRow(props: {
   readonly role: FactoryRole;
+  readonly roleLabel: string;
+  readonly providers: ReadonlyArray<ServerProvider>;
   readonly providerInstanceId: string;
   readonly model: string;
   readonly canEdit: boolean;
-  readonly saveLabel: string;
   readonly onSave: (role: FactoryRole, providerInstanceId: string, model: string) => void;
 }) {
-  const [providerInstanceId, setProviderInstanceId] = useState(props.providerInstanceId);
-  const [model, setModel] = useState(props.model);
+  const gt = useGT();
+  const selected = props.providers.find(
+    (provider) => provider.instanceId === props.providerInstanceId,
+  );
+  const models = selected?.models ?? [];
   return (
     <SettingsRow
-      title={props.role}
+      title={props.roleLabel}
       control={
         <div className="flex flex-wrap items-center gap-2">
-          <Input
-            size="sm"
-            value={providerInstanceId}
+          <Select
+            value={props.providerInstanceId === "" ? NONE : props.providerInstanceId}
             disabled={!props.canEdit}
-            onChange={(event) => setProviderInstanceId(event.target.value)}
-            aria-label={`${props.role} provider`}
-            placeholder="provider"
-          />
-          <Input
-            size="sm"
-            value={model}
-            disabled={!props.canEdit}
-            onChange={(event) => setModel(event.target.value)}
-            aria-label={`${props.role} model`}
-            placeholder="model"
-          />
-          {props.canEdit ? (
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={() => props.onSave(props.role, providerInstanceId, model)}
-            >
-              {props.saveLabel}
-            </Button>
-          ) : null}
+            onValueChange={(value) => {
+              if (typeof value !== "string") return;
+              if (value === NONE) {
+                props.onSave(props.role, "", "");
+                return;
+              }
+              const provider = props.providers.find((entry) => entry.instanceId === value);
+              const model = provider?.models[0]?.slug ?? "default";
+              props.onSave(props.role, value, model);
+            }}
+          >
+            <SelectTrigger size="sm" aria-label={gt`${{ role: props.roleLabel }} agent`}>
+              <SelectValue>
+                {selected ? resolveProviderInstanceDisplayName(selected) : gt`Any agent`}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectPopup>
+              <SelectItem hideIndicator value={NONE}>
+                {gt`Any agent`}
+              </SelectItem>
+              {props.providers.map((provider) => (
+                <SelectItem key={provider.instanceId} hideIndicator value={provider.instanceId}>
+                  {resolveProviderInstanceDisplayName(provider)}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
+          <Select
+            value={props.model === "" ? NONE : props.model}
+            disabled={!props.canEdit || selected === undefined}
+            onValueChange={(value) => {
+              if (typeof value !== "string") return;
+              if (value === NONE) {
+                props.onSave(props.role, "", "");
+                return;
+              }
+              props.onSave(props.role, props.providerInstanceId, value);
+            }}
+          >
+            <SelectTrigger size="sm" aria-label={gt`${{ role: props.roleLabel }} model`}>
+              <SelectValue>
+                {models.find((model) => model.slug === props.model)?.name ??
+                  (props.model === ""
+                    ? gt`Any model`
+                    : props.model === "default"
+                      ? gt`Default`
+                      : props.model)}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectPopup>
+              <SelectItem hideIndicator value={NONE}>
+                {gt`Any model`}
+              </SelectItem>
+              {models.map((model) => (
+                <SelectItem key={model.slug} hideIndicator value={model.slug}>
+                  {model.name}
+                </SelectItem>
+              ))}
+            </SelectPopup>
+          </Select>
         </div>
       }
     />

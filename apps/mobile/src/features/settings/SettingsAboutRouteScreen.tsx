@@ -39,6 +39,12 @@ export function SettingsAboutRouteScreen() {
         contentContainerStyle={{ paddingBottom: Math.max(insets.bottom, 18) + 18 }}
       >
         <AppSettingsSection />
+        <Text className="px-1 text-sm text-foreground-muted">
+          <T>
+            Layer is an unofficial fork based on the T3 Code source code. It is not affiliated with,
+            endorsed by, or maintained by T3 Tools, Inc.
+          </T>
+        </Text>
       </ScrollView>
     </SettingsScreen>
   );
@@ -143,7 +149,7 @@ function AppSettingsSection() {
       )}
       <SettingsRow
         icon="star"
-        label={gt`Rate T3 Code`}
+        label={gt`Rate Layer`}
         onPress={() => void tryOpenExternalUrl(storeReviewUrl(storePlatform))}
       />
       <SettingsRow icon="internaldrive" label={gt`Client Storage`} target="SettingsClientStorage" />

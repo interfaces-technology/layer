@@ -34,6 +34,7 @@ import {
   getProviderVersionLabel,
   providerAuthLabel,
 } from "@t3tools/client-runtime/provider-status";
+import { simpleAgentPresentation } from "@t3tools/client-runtime/simple-agent-status";
 import { Spinner } from "~/components/ui/spinner";
 
 import {
@@ -98,6 +99,7 @@ import { PROVIDER_PRESENTATION } from "../usage/usageProviders";
 import { UsageAccessReads } from "../usage/UsageAccessReads";
 import { SettingResetButton, SettingsRow, SettingsSection } from "./settingsLayout";
 import { AcpSessionManagementSection } from "./AcpSessionManagementSection";
+import { AdvancedSettings } from "./AdvancedSettings";
 import { FoldedSettingsSection } from "./FoldedSettingsSection";
 import {
   type CustomModelSave,
@@ -705,6 +707,7 @@ export function ProviderInstanceCard({
   const statusKey = enabled ? getProviderStatusKey(effectiveProvider) : "disabled";
   const statusStyle = PROVIDER_STATUS_STYLES[statusKey];
   const summary = getProviderInstanceSummary(liveProvider, enabled, m);
+  const simpleStatus = simpleAgentPresentation(liveProvider, enabled, m);
   const authEmail = liveProvider?.auth.email?.trim();
   const isAuthenticated = enabled && liveProvider?.auth.status === "authenticated";
   const authLabel =
@@ -861,7 +864,7 @@ export function ProviderInstanceCard({
       <span className={cn("size-1.5 shrink-0 rounded-full", statusStyle.dot)} aria-hidden />
     ) : null;
   const needsAttention = statusKey === "warning" || statusKey === "error";
-  const statusDiagnostic = hasCompatibilityWarning && needsAttention ? summary.detail : null;
+  const statusDiagnostic = summary.detail ?? (hasCompatibilityWarning ? summary.headline : null);
   const inlineStatusDetail = hasCompatibilityWarning
     ? compatibility?.status === "broken"
       ? gt`Incompatible`
@@ -889,10 +892,7 @@ export function ProviderInstanceCard({
     ) : (
       <>
         {statusDotNode}
-        <span>{summary.headline}</span>
-        {inlineStatusDetail ? (
-          <span className="min-w-0 [overflow-wrap:anywhere]">· {inlineStatusDetail}</span>
-        ) : null}
+        <span>{simpleStatus.label}</span>
       </>
     );
   const versionAdvisoryNode = versionAdvisory ? (
@@ -1017,11 +1017,6 @@ export function ProviderInstanceCard({
               <span dir="auto" className="truncate text-sm font-medium text-foreground">
                 {displayName}
               </span>
-              {versionLabel ? (
-                <code className="max-w-24 shrink-0 truncate text-xs text-muted-foreground">
-                  {versionLabel}
-                </code>
-              ) : null}
               {versionAdvisoryNode}
             </span>
             <span className="mt-0.5 flex items-start gap-1.5 text-xs leading-normal text-muted-foreground/80">
@@ -1034,20 +1029,37 @@ export function ProviderInstanceCard({
                   aria-live="polite"
                   className="pointer-events-auto line-clamp-2 [overflow-wrap:anywhere]"
                 >
-                  {updateProgress ? (
-                    gt`Updating · ${{ progress: updateProgress }}`
-                  ) : (
-                    <>
-                      {summary.headline}
-                      {needsAttention && inlineStatusDetail ? ` · ${inlineStatusDetail}` : null}
-                    </>
-                  )}
+                  {updateProgress
+                    ? gt`Updating · ${{ progress: updateProgress }}`
+                    : simpleStatus.label}
                 </span>
               </ProviderStatusDiagnostic>
             </span>
           </span>
         </div>
         <span className="pointer-events-none relative flex h-5 shrink-0 items-center gap-1 *:pointer-events-auto">
+          {simpleStatus.actionLabel !== null ? (
+            <Button
+              size="xs"
+              variant={
+                simpleStatus.action === "update" || simpleStatus.action === "repair"
+                  ? "default"
+                  : "outline"
+              }
+              onClick={() => {
+                if (
+                  (simpleStatus.action === "update" || simpleStatus.action === "repair") &&
+                  onRunVersionAction
+                ) {
+                  onRunVersionAction();
+                  return;
+                }
+                onSelect?.();
+              }}
+            >
+              {simpleStatus.actionLabel}
+            </Button>
+          ) : null}
           {projectOverride?.overridden ? (
             <span className="flex items-center">
               <ProjectOverrideInheritance
@@ -1297,26 +1309,28 @@ export function ProviderInstanceCard({
           </FoldedSettingsSection>
         </div>
       ) : !driverOption || deriveProviderSettingsFields(driverOption, undefined, m).length > 0 ? (
-        <SettingsSection
-          title={gt`Runtime`}
-          inert={readOnly}
-          aria-disabled={readOnly || undefined}
-          className={readOnly ? "opacity-50 select-none" : undefined}
-        >
-          {runtimeFields}
-        </SettingsSection>
+        <AdvancedSettings targetIds={[]}>
+          <div
+            inert={readOnly}
+            aria-disabled={readOnly || undefined}
+            className={readOnly ? "opacity-50 select-none" : undefined}
+          >
+            {runtimeFields}
+          </div>
+        </AdvancedSettings>
       ) : null}
 
-      <SettingsSection
-        title={gt`Environment`}
-        inert={readOnly || instanceLocks?.wholeEnvironment}
-        aria-disabled={readOnly || instanceLocks?.wholeEnvironment || undefined}
-        className={readOnly ? "opacity-50 select-none" : undefined}
-      >
-        {instanceLocks?.wholeEnvironment ? (
-          <ManagedNotice>{instanceLocks.reason}</ManagedNotice>
-        ) : null}
-        <div className={instanceLocks?.wholeEnvironment ? "opacity-50" : undefined}>
+      <AdvancedSettings targetIds={[]}>
+        <div
+          inert={readOnly || instanceLocks?.wholeEnvironment}
+          aria-disabled={readOnly || instanceLocks?.wholeEnvironment || undefined}
+          className={
+            readOnly || instanceLocks?.wholeEnvironment ? "opacity-50 select-none" : undefined
+          }
+        >
+          {instanceLocks?.wholeEnvironment ? (
+            <ManagedNotice>{instanceLocks.reason}</ManagedNotice>
+          ) : null}
           <ProviderEnvironmentSection
             environment={genericEnvironment}
             onChange={updateGenericEnvironment}
@@ -1330,7 +1344,7 @@ export function ProviderInstanceCard({
             }
           />
         </div>
-      </SettingsSection>
+      </AdvancedSettings>
       {environmentId !== undefined && liveProvider?.driver === "acpRegistry" ? (
         <AcpSessionManagementSection
           environmentId={environmentId}

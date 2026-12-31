@@ -346,11 +346,7 @@ export function ServerUpdateSection(props: {
       {release?.targetVersion != null && canUpdate && updatesDenial === undefined ? (
         <ConfirmRow
           icon="arrow.up.circle"
-          title={
-            state.status === "failed"
-              ? m(msg("Retry update"))
-              : m(msg`Update to ${{ version: release.targetVersion }}`)
-          }
+          title={state.status === "failed" ? m(msg("Retry update")) : m(msg("Update"))}
           confirmTitle={m(
             msg("Tap again to update and restart. Running threads may be interrupted."),
           )}

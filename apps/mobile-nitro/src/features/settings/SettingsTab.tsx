@@ -128,7 +128,7 @@ export function SettingsTab() {
         name="Environments"
         component={EnvironmentsScreen}
         getId={() => "Environments"}
-        options={{ title: m(msg("Environments")) }}
+        options={{ title: m(msg("Computers")) }}
       />
       <SettingsStack.Screen
         name="Environment"

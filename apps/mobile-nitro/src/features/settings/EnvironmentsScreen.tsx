@@ -81,7 +81,7 @@ export function EnvironmentsScreen() {
                   },
                 ]
               : []),
-            { id: "add", title: m(msg("Add environment")), systemImage: "plus" },
+            { id: "add", title: m(msg("Add computer")), systemImage: "plus" },
           ],
           onSelect: (id) => {
             if (id === "add") navigation.push("AddEnvironment", undefined);
@@ -133,7 +133,7 @@ export function EnvironmentsScreen() {
               />
             </View>
             <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
-              {m(msg("No environments connected yet."))}
+              {m(msg("No computers connected yet."))}
             </Text>
             <Text fontSize={14} color={theme.secondary} numberOfLines={0}>
               {m(msg("Tap + to add one."))}

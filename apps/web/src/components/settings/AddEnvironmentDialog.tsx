@@ -526,7 +526,7 @@ export function AddEnvironmentDialog({
         onClick={() => void handleAddSavedBackend()}
       >
         <PlusIcon className="size-3.5" />
-        {isAddingSavedBackend ? gt`Adding…` : routeTarget ? gt`Add route` : gt`Add environment`}
+        {isAddingSavedBackend ? gt`Adding…` : routeTarget ? gt`Add route` : gt`Add computer`}
       </Button>
     </div>
   );
@@ -657,7 +657,7 @@ export function AddEnvironmentDialog({
           onClick={() => void handleAddSavedBackend()}
         >
           <PlusIcon className="size-3.5" />
-          {isAddingSavedBackend ? gt`Adding…` : routeTarget ? gt`Add route` : gt`Add environment`}
+          {isAddingSavedBackend ? gt`Adding…` : routeTarget ? gt`Add route` : gt`Add computer`}
         </Button>
       </div>
     </div>
@@ -669,10 +669,10 @@ export function AddEnvironmentDialog({
         render={
           <DialogTrigger
             render={
-              <Button size="xs" variant="ghost-muted" aria-label={gt`Add environment`}>
+              <Button size="xs" variant="ghost-muted" aria-label={gt`Add computer`}>
                 <PlusIcon className="size-3" />
                 <span>
-                  <T>Add environment</T>
+                  <T>Add computer</T>
                 </span>
               </Button>
             }
@@ -680,7 +680,7 @@ export function AddEnvironmentDialog({
         }
         label={
           <>
-            <T>Add environment</T>
+            <T>Add computer</T>
           </>
         }
       />
@@ -691,14 +691,14 @@ export function AddEnvironmentDialog({
               ? gt`Add a route to ${{ environment: routeTarget.label }}`
               : prefill
                 ? gt`Connect to ${{ environment: prefill.label }}`
-                : gt`Add Environment`}
+                : gt`Add computer`}
           </DialogTitle>
           <DialogDescription>
             {routeTarget
               ? gt`Pair this machine again over another address, such as its Tailscale name. It joins the existing routes instead of adding a second machine.`
               : prefill
                 ? gt`Create a pairing code on ${{ environment: prefill.label }}, in its Settings → Sharing & access or with \`t3 auth pairing create\`, and enter it here.`
-                : gt`Pair another environment to this client.`}
+                : gt`Pair another computer with this app.`}
           </DialogDescription>
         </DialogHeader>
         <DialogPanel>

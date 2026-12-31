@@ -48,9 +48,7 @@ function useHostNote() {
   return (host: TelemetryHost): string | null => {
     switch (host.state) {
       case "locked":
-        return host.status?.lockDetail === undefined
-          ? gt`Locked`
-          : gt`Locked by ${{ source: host.status.lockDetail }}`;
+        return gt`Locked`;
       case "read_only":
         return gt`Read-only`;
       case "offline":

@@ -947,7 +947,7 @@ export function GeneralSettingsPanel() {
         <SidebarNavigationSettings />
         <SettingsRow
           {...setting("project-grouping")}
-          description={<T>Combine matching repositories across environments.</T>}
+          description={<T>Combine matching repositories across computers.</T>}
           resetAction={
             settings.sidebarProjectGroupingMode !==
             DEFAULT_UNIFIED_SETTINGS.sidebarProjectGroupingMode ? (
@@ -2849,12 +2849,19 @@ export function AboutSettingsPanel() {
         )}
       </SettingsSection>
 
+      <SettingsSection id="about-layer" title={gt`Layer`}>
+        <SettingsRow
+          title={gt`About Layer`}
+          description={gt`Layer is an unofficial fork based on the T3 Code source code. It is not affiliated with, endorsed by, or maintained by T3 Tools, Inc.`}
+        />
+      </SettingsSection>
+
       <SettingsSection id="legal" title={gt`Legal`}>
         <SettingsRow
           {...setting("privacy-policy")}
           description={
             telemetryOff === undefined
-              ? gt`How we handle your data, including the pseudonymous product usage data T3 Code collects.`
+              ? gt`How we handle your data, including the pseudonymous product usage data Layer collects.`
               : gt`How we handle your data. ${{ telemetryOff }}`
           }
           control={
@@ -2869,7 +2876,7 @@ export function AboutSettingsPanel() {
         />
         <SettingsRow
           {...setting("open-source-licenses")}
-          description={gt`Notices for dependencies, assets, and optional tools used by T3 Code.`}
+          description={gt`Notices for dependencies, assets, and optional tools used by Layer.`}
           control={
             <Button
               render={<Link to="/settings/open-source-licenses" />}

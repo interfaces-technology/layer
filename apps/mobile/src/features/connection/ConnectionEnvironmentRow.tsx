@@ -25,6 +25,7 @@ import { environmentPresentations } from "../../state/presentation";
 import { ConnectionDiagnosisDetails, useConnectionDiagnosis } from "./ConnectionDiagnosisDetails";
 import { ConnectionFormField } from "./ConnectionFormField";
 import { ConnectionStatusDot } from "./ConnectionStatusDot";
+import { simpleComputerPresentation } from "@t3tools/client-runtime/simple-agent-status";
 import { environmentStatusText } from "./environmentStatusText";
 import type { MessageResolver } from "../../i18n/messages";
 
@@ -83,6 +84,14 @@ export function ConnectionEnvironmentRow(props: {
   const { diagnosis } = useConnectionDiagnosis(props.environment.environmentId, presentation);
   const enabled = props.environment.isEnabled && !unsupported;
   const statusLabel = connectionStatusLabel(props.environment, m);
+  const simpleStatus = simpleComputerPresentation(
+    {
+      enabled: props.environment.isEnabled,
+      phase: props.environment.connectionState,
+      updateAvailable: presentation?.entry.serverUpdateRequired === true,
+    },
+    m,
+  );
   const statusTraceId = enabled ? props.environment.connectionErrorTraceId : null;
   const hasConnectionFailure = enabled && props.environment.connectionError !== null;
   const freeze = enabled
@@ -145,12 +154,14 @@ export function ConnectionEnvironmentRow(props: {
               {props.environment.environmentLabel}
             </Text>
           </View>
-          {!props.environment.isRelayManaged && props.environment.displayUrl.trim() ? (
+          {props.expanded &&
+          !props.environment.isRelayManaged &&
+          props.environment.displayUrl.trim() ? (
             <Text className="text-xs text-foreground-muted" numberOfLines={1}>
               {props.environment.displayUrl}
             </Text>
           ) : null}
-          {diagnosis ? (
+          {props.expanded && diagnosis ? (
             <>
               <Text className="text-xs text-danger-foreground">{diagnosis.headline}</Text>
               {diagnosis.retryAttempt !== null ? (
@@ -159,16 +170,18 @@ export function ConnectionEnvironmentRow(props: {
                 </Text>
               ) : null}
             </>
-          ) : statusLabel ? (
+          ) : (
             <Text
               className={cn(
                 "text-xs",
-                hasConnectionFailure ? "text-danger-foreground" : "text-foreground-muted",
+                simpleStatus.action === "repair"
+                  ? "text-danger-foreground"
+                  : "text-foreground-muted",
               )}
               numberOfLines={props.expanded ? undefined : 1}
               selectable={props.expanded}
             >
-              {statusLabel}
+              {props.expanded && statusLabel ? statusLabel : simpleStatus.label}
               {statusTraceId ? (
                 <ConnectionTraceId
                   traceId={statusTraceId}
@@ -177,7 +190,7 @@ export function ConnectionEnvironmentRow(props: {
                 />
               ) : null}
             </Text>
-          ) : null}
+          )}
           {freeze ? (
             <Text
               className="text-xs text-warning-foreground"
@@ -187,6 +200,31 @@ export function ConnectionEnvironmentRow(props: {
             </Text>
           ) : null}
         </Pressable>
+
+        {simpleStatus.actionLabel !== null &&
+        (simpleStatus.action === "repair" || simpleStatus.action === "connect") ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={simpleStatus.actionLabel}
+            onPress={() => props.onReconnect(props.environment.environmentId)}
+            className="min-h-10 items-center justify-center rounded-xl px-2 active:opacity-65"
+          >
+            <Text className="text-sm font-t3-medium text-primary-text">
+              {simpleStatus.actionLabel}
+            </Text>
+          </Pressable>
+        ) : simpleStatus.action === "update" && simpleStatus.actionLabel !== null ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={simpleStatus.actionLabel}
+            onPress={props.onToggle}
+            className="min-h-10 items-center justify-center rounded-xl px-2 active:opacity-65"
+          >
+            <Text className="text-sm font-t3-medium text-primary-text">
+              {simpleStatus.actionLabel}
+            </Text>
+          </Pressable>
+        ) : null}
 
         {props.onSetPinned ? (
           <Pressable

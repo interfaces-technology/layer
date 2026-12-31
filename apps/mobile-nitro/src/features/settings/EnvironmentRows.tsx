@@ -15,6 +15,7 @@ import { Discovery, relayOfflineReasonMessage } from "@t3tools/client-runtime/re
 import { runAtomCommand, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { EnvironmentMachineKind } from "@t3tools/contracts/environment";
+import { simpleComputerPresentation } from "@t3tools/client-runtime/simple-agent-status";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import * as Option from "effect/Option";
 import { msg, type Msg } from "gt-i18n";
@@ -338,8 +339,15 @@ export function ConnectionEnvironmentRow(props: {
     !entry.enabled && !status.unsupported
       ? m(msg({ context: "environment is switched off" })`Off`)
       : environmentStatusText(connection, m);
+  const simpleStatus = simpleComputerPresentation(
+    {
+      enabled: entry.enabled,
+      phase: connection.phase,
+      updateAvailable: entry.serverUpdateRequired === true,
+    },
+    m,
+  );
   const traceId = status.enabled ? connection.traceId : null;
-  const failed = status.enabled && connection.error !== null;
   const freeze = status.enabled
     ? hostFreezeNotice(label, presentation.serverConfig?.lastEventLoopStall, m)
     : null;
@@ -391,12 +399,12 @@ export function ConnectionEnvironmentRow(props: {
               {label}
             </Text>
           </View>
-          {!relay && displayUrl.trim() !== "" ? (
+          {props.expanded && !relay && displayUrl.trim() !== "" ? (
             <Text fontSize={12} color={theme.secondary} numberOfLines={1} iosRenderer="core-text">
               {displayUrl}
             </Text>
           ) : null}
-          {status.diagnosis !== null ? (
+          {props.expanded && status.diagnosis !== null ? (
             <>
               <Text fontSize={12} color={theme.danger} numberOfLines={0}>
                 {status.diagnosis.headline}
@@ -407,15 +415,19 @@ export function ConnectionEnvironmentRow(props: {
                 </Text>
               ) : null}
             </>
-          ) : statusLabel !== "" ? (
+          ) : (
             <Text
               fontSize={12}
-              color={failed ? theme.danger : theme.secondary}
+              color={simpleStatus.action === "repair" ? theme.danger : theme.secondary}
               {...(props.expanded ? { numberOfLines: 0 } : { numberOfLines: 1 })}
             >
-              {traceId === null ? statusLabel : `${statusLabel} ${m(msg("Trace ID:"))} ${traceId}`}
+              {props.expanded
+                ? traceId === null
+                  ? statusLabel
+                  : `${statusLabel} ${m(msg("Trace ID:"))} ${traceId}`
+                : simpleStatus.label}
             </Text>
-          ) : null}
+          )}
           {freeze === null ? null : (
             <Text
               fontSize={12}
@@ -426,6 +438,19 @@ export function ConnectionEnvironmentRow(props: {
             </Text>
           )}
         </Pressable>
+        {simpleStatus.actionLabel === null ? null : (
+          <Pressable
+            onPress={() => {
+              if (simpleStatus.action === "update") props.onToggle();
+              else reconnectEnvironment(environmentId);
+            }}
+            layout={{ minHeight: 40, paddingLeft: 8, paddingRight: 8, justifyContent: "center" }}
+          >
+            <Text fontSize={14} color={theme.primaryText}>
+              {simpleStatus.actionLabel}
+            </Text>
+          </Pressable>
+        )}
         <Pressable
           onPress={() => setEnvironmentPinned(environmentId, entry.pinned !== true)}
           layout={{ minWidth: 40, minHeight: 40, alignItems: "center", justifyContent: "center" }}
@@ -624,17 +649,14 @@ function ConnectedCloudRow(props: {
   const connection = presentation.connection;
   const live = status.enabled || status.unsupported;
   const awaitingApproval = status.enabled && connection.awaitingApproval === true;
-  const statusText = !live
-    ? m(msg({ context: "environment is switched off" })`Off`)
-    : status.diagnosis !== null
-      ? status.diagnosis.headline
-      : environmentStatusText(
-          {
-            ...connection,
-            ...(awaitingApproval ? { awaitingApproval: true as const } : {}),
-          },
-          m,
-        );
+  const statusText = simpleComputerPresentation(
+    {
+      enabled: status.enabled,
+      phase: connection.phase,
+      updateAvailable: presentation.entry.serverUpdateRequired === true,
+    },
+    m,
+  ).label;
   const open = props.onOpen;
   return (
     <CloudRowShell

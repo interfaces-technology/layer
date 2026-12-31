@@ -873,14 +873,14 @@ export function EnvironmentProviderSettings({
                   size="icon-xs"
                   variant="ghost-muted"
                   onClick={() => setIsAddInstanceDialogOpen(true)}
-                  aria-label={gt`Add provider`}
+                  aria-label={gt`Add agent`}
                 >
                   <PlusIcon />
                 </Button>
               }
               label={
                 <>
-                  <T>Add provider</T>
+                  <T>Add agent</T>
                 </>
               }
             />
@@ -901,7 +901,7 @@ export function EnvironmentProviderSettings({
                 >
                   <RefreshIcon refreshing={isRefreshingProviders} />
                   <span className="sr-only">
-                    <T>Refresh provider status</T>
+                    <T>Refresh agents</T>
                   </span>
                   <span className="hidden min-w-0 truncate sm:inline">
                     {isRefreshingProviders ? (
@@ -914,7 +914,7 @@ export function EnvironmentProviderSettings({
               }
               label={
                 <>
-                  <T>Refresh provider status</T>
+                  <T>Refresh agents</T>
                 </>
               }
             />
@@ -954,7 +954,7 @@ export function EnvironmentProviderSettings({
                     onClick={() => setIsAddInstanceDialogOpen(true)}
                   >
                     <PlusIcon className="size-4 shrink-0" />
-                    <T>Add provider</T>
+                    <T>Add agent</T>
                   </button>
                 ) : null}
               </div>

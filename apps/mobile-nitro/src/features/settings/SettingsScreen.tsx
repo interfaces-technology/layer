@@ -312,6 +312,87 @@ function settingsSections(input: {
           open: openPage("Appearance"),
         },
         {
+          id: "chat",
+          icon: "bubble.left.and.bubble.right",
+          title: m(msg("Chat")),
+          terms: [
+            msg({ context: "settings search keyword" })`follow-ups`,
+            msg({ context: "settings search keyword" })`queue`,
+            msg({ context: "settings search keyword" })`steer`,
+            msg({ context: "settings search keyword" })`while the agent is running`,
+            msg("Opening threads"),
+            msg("Open threads at your last message"),
+            msg({ context: "settings search keyword" })`attachments`,
+            msg({ context: "settings search keyword" })`resize image attachments`,
+            msg({ context: "settings search keyword" })`image resizing`,
+            msg({ context: "settings search keyword" })`downscale`,
+            msg({ context: "settings search keyword" })`2000px`,
+            msg({ context: "settings search keyword" })`full resolution`,
+            msg({ context: "settings search keyword" })`original size`,
+            msg({ context: "settings search keyword" })`haptics`,
+            msg({ context: "settings search keyword" })`streaming haptics`,
+            msg({ context: "settings search keyword" })`vibration`,
+            msg({ context: "settings search keyword" })`vibrate`,
+          ],
+          open: openPage("Chat"),
+        },
+        {
+          id: "providers",
+          icon: "person.crop.circle",
+          title: m(msg("Providers")),
+          disabled: noServer,
+          terms: [
+            msg({ context: "settings search keyword" })`provider accounts`,
+            "codex",
+            "claude",
+            "cursor",
+            "opencode",
+            msg({ context: "settings search keyword" })`sign in`,
+            msg({ context: "settings search keyword" })`auth`,
+            msg({ context: "settings search keyword" })`environment variables`,
+            msg({ context: "settings search keyword" })`API key`,
+            msg({ context: "settings search keyword" })`binary path`,
+          ],
+          open: openPage("Providers"),
+        },
+        {
+          id: "projects",
+          icon: "folder",
+          title: m(msg("Projects")),
+          terms: [
+            msg({ context: "settings search keyword" })`project`,
+            msg({ context: "settings search keyword" })`overview`,
+            msg({ context: "settings search keyword" })`checkouts`,
+            msg({ context: "settings search keyword" })`delete project`,
+            msg({ context: "settings search keyword" })`pin`,
+            msg({ context: "settings search keyword" })`archive`,
+          ],
+          open: openPage("Projects"),
+        },
+        {
+          id: "about",
+          icon: "info.circle",
+          title: m(msg("About")),
+          terms: [
+            msg({ context: "settings search keyword" })`version`,
+            msg({ context: "settings search keyword" })`client storage`,
+            msg({ context: "settings search keyword" })`cache`,
+            msg({ context: "settings search keyword" })`diagnostics`,
+            msg({ context: "settings search keyword" })`crash log`,
+            msg({ context: "settings search keyword" })`connection traces`,
+            msg({ context: "settings search keyword" })`legal`,
+            msg({ context: "settings search keyword" })`privacy`,
+            msg({ context: "settings search keyword" })`terms`,
+            msg({ context: "settings search keyword" })`open source licenses`,
+          ],
+          open: openPage("About"),
+        },
+      ],
+    },
+    {
+      title: m(msg("Advanced")),
+      rows: [
+        {
           id: "thread-rows",
           icon: "text.alignleft",
           title: m(msg("Thread rows")),
@@ -355,31 +436,6 @@ function settingsSections(input: {
           open: openPage("NavigationTabs"),
         },
         {
-          id: "chat",
-          icon: "bubble.left.and.bubble.right",
-          title: m(msg("Chat")),
-          terms: [
-            msg({ context: "settings search keyword" })`follow-ups`,
-            msg({ context: "settings search keyword" })`queue`,
-            msg({ context: "settings search keyword" })`steer`,
-            msg({ context: "settings search keyword" })`while the agent is running`,
-            msg("Opening threads"),
-            msg("Open threads at your last message"),
-            msg({ context: "settings search keyword" })`attachments`,
-            msg({ context: "settings search keyword" })`resize image attachments`,
-            msg({ context: "settings search keyword" })`image resizing`,
-            msg({ context: "settings search keyword" })`downscale`,
-            msg({ context: "settings search keyword" })`2000px`,
-            msg({ context: "settings search keyword" })`full resolution`,
-            msg({ context: "settings search keyword" })`original size`,
-            msg({ context: "settings search keyword" })`haptics`,
-            msg({ context: "settings search keyword" })`streaming haptics`,
-            msg({ context: "settings search keyword" })`vibration`,
-            msg({ context: "settings search keyword" })`vibrate`,
-          ],
-          open: openPage("Chat"),
-        },
-        {
           id: "keyboard",
           icon: "keyboard",
           title: m(msg("Keyboard")),
@@ -405,30 +461,6 @@ function settingsSections(input: {
             msg({ context: "settings search keyword" })`on-device`,
           ],
           open: openPage("Voice"),
-        },
-      ],
-    },
-    {
-      title: m(msg("Agents")),
-      rows: [
-        {
-          id: "providers",
-          icon: "person.crop.circle",
-          title: m(msg("Providers")),
-          disabled: noServer,
-          terms: [
-            msg({ context: "settings search keyword" })`provider accounts`,
-            "codex",
-            "claude",
-            "cursor",
-            "opencode",
-            msg({ context: "settings search keyword" })`sign in`,
-            msg({ context: "settings search keyword" })`auth`,
-            msg({ context: "settings search keyword" })`environment variables`,
-            msg({ context: "settings search keyword" })`API key`,
-            msg({ context: "settings search keyword" })`binary path`,
-          ],
-          open: openPage("Providers"),
         },
         {
           id: "threads",
@@ -484,25 +516,6 @@ function settingsSections(input: {
           terms: [msg({ context: "settings search keyword" })`widget`],
           open: openPage("HomeWidgets"),
         },
-      ],
-    },
-    {
-      title: m(msg("Code")),
-      rows: [
-        {
-          id: "projects",
-          icon: "folder",
-          title: m(msg("Projects")),
-          terms: [
-            msg({ context: "settings search keyword" })`project`,
-            msg({ context: "settings search keyword" })`overview`,
-            msg({ context: "settings search keyword" })`checkouts`,
-            msg({ context: "settings search keyword" })`delete project`,
-            msg({ context: "settings search keyword" })`pin`,
-            msg({ context: "settings search keyword" })`archive`,
-          ],
-          open: openPage("Projects"),
-        },
         {
           id: "source-control",
           icon: "arrow.triangle.branch",
@@ -531,10 +544,6 @@ function settingsSections(input: {
           ],
           open: serverPage("worktrees"),
         },
-      ],
-    },
-    {
-      rows: [
         {
           id: "maintenance",
           icon: "arrow.clockwise",
@@ -567,24 +576,6 @@ function settingsSections(input: {
             msg("Delete old tool calls"),
           ],
           open: openPage("Labs"),
-        },
-        {
-          id: "about",
-          icon: "info.circle",
-          title: m(msg("About")),
-          terms: [
-            msg({ context: "settings search keyword" })`version`,
-            msg({ context: "settings search keyword" })`client storage`,
-            msg({ context: "settings search keyword" })`cache`,
-            msg({ context: "settings search keyword" })`diagnostics`,
-            msg({ context: "settings search keyword" })`crash log`,
-            msg({ context: "settings search keyword" })`connection traces`,
-            msg({ context: "settings search keyword" })`legal`,
-            msg({ context: "settings search keyword" })`privacy`,
-            msg({ context: "settings search keyword" })`terms`,
-            msg({ context: "settings search keyword" })`open source licenses`,
-          ],
-          open: openPage("About"),
         },
         {
           id: "archive",
@@ -660,7 +651,12 @@ export function SettingsScreen() {
   const page = (
     <View layout={{ flex: 1 }}>
       <NavigationBar
-        title={showsBrandHeader ? { text: "T3 Code", brand: true } : { text: m(msg("Settings")) }}
+        title={
+          showsBrandHeader
+            ? // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
+              { text: "Layer", brand: true }
+            : { text: m(msg("Settings")) }
+        }
         railCompose
         search={{ placeholder: m(msg("Search settings")), onChange: setQuery }}
         {...(environmentMenu.filters === null ? {} : { filters: environmentMenu.filters })}

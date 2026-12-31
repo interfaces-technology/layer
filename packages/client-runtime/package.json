@@ -69,6 +69,8 @@
     "./provider-secret-forms": "./src/providerSecretForms.ts",
     "./provider-settings-form": "./src/providerSettingsForm.ts",
     "./provider-status": "./src/providerStatus.ts",
+    "./simple-agent-status": "./src/simpleAgentStatus.ts",
+    "./factory-presentation": "./src/factoryPresentation.ts",
     "./providers-matrix": "./src/providersMatrix.ts",
     "./secret-request": "./src/secretRequest.ts",
     "./feedback-request": "./src/feedbackRequest.ts",
