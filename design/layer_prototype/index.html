@@ -1,0 +1,2393 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layer</title>
+    <style>
+      :root {
+        --bg: #0b0b0c;
+        --sidebar: #101012;
+        --surface: #161618;
+        --hover: #1c1c1f;
+        --selected: #242428;
+        --line: rgba(255, 255, 255, 0.07);
+        --line-strong: rgba(255, 255, 255, 0.13);
+        --text: #f4f4f5;
+        --secondary: #a1a1aa;
+        --tertiary: #71717a;
+        --ok: #3dd68c;
+        --warn: #e8b84a;
+        --danger: #f07167;
+        --add: rgba(61, 214, 140, 0.1);
+        --del: rgba(240, 113, 103, 0.1);
+        --add-text: #8fe0b6;
+        --del-text: #f4a3a3;
+        --radius: 8px;
+        --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+        --mono: "SF Mono", ui-monospace, Menlo, monospace;
+        --sidebar-w: 236px;
+        --panel-w: 280px;
+        --header-h: 46px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font: 13px/1.45 var(--font);
+        letter-spacing: -0.011em;
+        -webkit-font-smoothing: antialiased;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid rgba(255, 255, 255, 0.38);
+        outline-offset: 1px;
+      }
+
+      .app {
+        display: grid;
+        grid-template-columns: var(--sidebar-w) minmax(0, 1fr) 0;
+        height: 100%;
+      }
+      .app.panel-open {
+        grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--panel-w);
+      }
+      .app.sidebar-hidden {
+        grid-template-columns: 0 minmax(0, 1fr) 0;
+      }
+      .app.sidebar-hidden.panel-open {
+        grid-template-columns: 0 minmax(0, 1fr) var(--panel-w);
+      }
+      .app.sidebar-hidden .sidebar {
+        overflow: hidden;
+        border: 0;
+      }
+
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background: var(--sidebar);
+        border-right: 1px solid var(--line);
+      }
+      .side-top {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: var(--header-h);
+        padding: 0 8px 0 14px;
+        flex: none;
+      }
+      .wordmark {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+      .spacer {
+        flex: 1;
+      }
+      .icon-btn {
+        width: 28px;
+        height: 28px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: var(--secondary);
+        display: grid;
+        place-items: center;
+      }
+      .icon-btn:hover {
+        background: var(--hover);
+        color: var(--text);
+      }
+      .icon-btn svg,
+      .choice svg,
+      .chip svg,
+      .send svg {
+        width: 15px;
+        height: 15px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .company {
+        margin: 2px 8px 6px;
+        width: calc(100% - 16px);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 7px 8px;
+        border: 0;
+        border-radius: var(--radius);
+        background: none;
+        text-align: left;
+      }
+      .company:hover,
+      .company[aria-expanded="true"] {
+        background: var(--hover);
+      }
+      .company-mark {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: var(--selected);
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        font-weight: 650;
+        flex: none;
+      }
+      .company b {
+        display: block;
+        font-weight: 560;
+        font-size: 13px;
+      }
+      .company small {
+        display: block;
+        color: var(--tertiary);
+        font-size: 11px;
+        line-height: 14px;
+      }
+      .company .chev {
+        margin-left: auto;
+        color: var(--tertiary);
+        font-size: 10px;
+      }
+
+      .menu {
+        margin: 0 8px 8px;
+        padding: 4px;
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      .nav {
+        padding: 2px 8px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+      .row {
+        min-height: 28px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: var(--secondary);
+        text-align: left;
+      }
+      .row:hover {
+        background: var(--hover);
+        color: var(--text);
+      }
+      .row.on {
+        background: var(--selected);
+        color: var(--text);
+      }
+      .row kbd,
+      .row .meta {
+        margin-left: auto;
+        color: var(--tertiary);
+        font-size: 11px;
+      }
+      .row .count {
+        margin-left: auto;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 5px;
+        border-radius: 8px;
+        background: var(--selected);
+        color: var(--secondary);
+        font-size: 11px;
+        display: grid;
+        place-items: center;
+      }
+      .row .count.warn {
+        background: rgba(232, 184, 74, 0.16);
+        color: var(--warn);
+      }
+      kbd {
+        font: 11px var(--font);
+        color: var(--tertiary);
+      }
+
+      .tree {
+        flex: 1;
+        overflow: auto;
+        min-height: 0;
+        padding: 2px 8px 10px;
+      }
+      .section {
+        display: flex;
+        align-items: center;
+        padding: 12px 8px 4px;
+        color: var(--tertiary);
+        font-size: 11px;
+        font-weight: 560;
+      }
+      .section .icon-btn {
+        width: 22px;
+        height: 22px;
+        margin-left: auto;
+      }
+      .stream {
+        margin-bottom: 6px;
+      }
+      .stream-h {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 26px;
+        padding: 0 4px 0 8px;
+        border-radius: 6px;
+        color: var(--text);
+        font-weight: 540;
+      }
+      .stream-h:hover {
+        background: var(--hover);
+      }
+      .stream-h .name {
+        flex: 1;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .stream-h .icon-btn {
+        opacity: 0;
+      }
+      .stream-h:hover .icon-btn,
+      .stream-h:focus-within .icon-btn {
+        opacity: 1;
+      }
+      .stream.closed .chat,
+      .stream.closed .more {
+        display: none;
+      }
+      .chat {
+        padding-left: 18px;
+        color: var(--secondary);
+      }
+      .chat .title {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .more {
+        padding-left: 26px;
+        color: var(--tertiary);
+        font-size: 12px;
+        min-height: 24px;
+      }
+      .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--tertiary);
+        flex: none;
+      }
+      .dot.run {
+        background: var(--text);
+      }
+      .dot.wait {
+        background: var(--warn);
+      }
+      .dot.ok {
+        background: var(--ok);
+      }
+
+      .side-foot {
+        border-top: 1px solid var(--line);
+        padding: 8px;
+      }
+      .account {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        padding: 6px 8px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        text-align: left;
+      }
+      .account:hover {
+        background: var(--hover);
+      }
+      .avatar {
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--selected);
+        display: grid;
+        place-items: center;
+        font-size: 11px;
+        font-weight: 650;
+      }
+
+      .main {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+      }
+      .header {
+        height: var(--header-h);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 10px 0 16px;
+        border-bottom: 1px solid var(--line);
+        flex: none;
+      }
+      .crumb {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+        color: var(--tertiary);
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .crumb b {
+        color: var(--text);
+        font-weight: 540;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .status {
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        color: var(--secondary);
+        background: var(--surface);
+        border: 1px solid var(--line);
+      }
+      .status.wait {
+        color: var(--warn);
+        border-color: rgba(232, 184, 74, 0.28);
+      }
+      .status.run {
+        color: var(--text);
+      }
+      .status.ok {
+        color: var(--ok);
+        border-color: rgba(61, 214, 140, 0.28);
+      }
+      .seg {
+        display: flex;
+        padding: 2px;
+        border-radius: 7px;
+        background: var(--surface);
+      }
+      .seg button {
+        height: 24px;
+        padding: 0 9px;
+        border: 0;
+        border-radius: 5px;
+        background: none;
+        color: var(--secondary);
+      }
+      .seg button.on {
+        background: var(--selected);
+        color: var(--text);
+      }
+      .seg button .n {
+        margin-left: 5px;
+        color: var(--tertiary);
+        font-size: 11px;
+      }
+
+      .view {
+        display: none;
+        flex: 1;
+        min-height: 0;
+        flex-direction: column;
+      }
+      .view.on {
+        display: flex;
+      }
+      .scroll {
+        flex: 1;
+        overflow: auto;
+        min-height: 0;
+      }
+      .page {
+        width: min(680px, 100%);
+        margin: 0 auto;
+        padding: 28px 28px 36px;
+      }
+      .page.wide {
+        width: min(920px, 100%);
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+      }
+      .lede {
+        margin: 0 0 22px;
+        color: var(--secondary);
+      }
+
+      .group {
+        margin-top: 26px;
+      }
+      .group:first-of-type {
+        margin-top: 0;
+      }
+      .group h2 {
+        margin: 0 0 6px;
+        font-size: 12px;
+        font-weight: 560;
+        color: var(--secondary);
+      }
+      .list {
+        border-top: 1px solid var(--line);
+      }
+      .item {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 16px;
+        align-items: center;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .item b {
+        display: block;
+        font-weight: 540;
+      }
+      .item small {
+        display: block;
+        margin-top: 2px;
+        color: var(--tertiary);
+      }
+      .btn {
+        height: 28px;
+        padding: 0 10px;
+        border: 0;
+        border-radius: 6px;
+        background: var(--text);
+        color: #111;
+        font-weight: 560;
+      }
+      .btn:hover {
+        background: #fff;
+      }
+      .btn.secondary {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--line);
+      }
+      .btn.secondary:hover {
+        background: var(--hover);
+      }
+      .btn.ghost {
+        background: none;
+        color: var(--secondary);
+      }
+      .btn.ghost:hover {
+        color: var(--text);
+        background: var(--hover);
+      }
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      .plain {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+      .plain li button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        min-height: 30px;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: var(--text);
+        text-align: left;
+      }
+      .plain li button:hover {
+        color: #fff;
+      }
+      .plain .sub {
+        margin-left: auto;
+        color: var(--tertiary);
+        font-size: 12px;
+      }
+
+      .feed {
+        flex: 1;
+        overflow: auto;
+        min-height: 0;
+      }
+      .thread {
+        width: min(680px, 100%);
+        margin: 0 auto;
+        padding: 22px 24px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .msg-user {
+        align-self: flex-end;
+        max-width: 78%;
+        padding: 8px 12px;
+        border-radius: 12px 12px 4px 12px;
+        background: var(--selected);
+      }
+      .turn {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .turn .who {
+        color: var(--tertiary);
+        font-size: 12px;
+      }
+      .turn p {
+        margin: 0;
+      }
+      .note {
+        color: var(--secondary);
+      }
+      .recall {
+        color: var(--tertiary);
+        font-size: 12px;
+      }
+
+      .choices {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 2px;
+      }
+      .choice {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 34px;
+        padding: 0 10px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: var(--surface);
+        color: var(--text);
+        text-align: left;
+      }
+      .choice:hover {
+        background: var(--hover);
+        border-color: var(--line-strong);
+      }
+      .choice kbd {
+        width: 14px;
+        color: var(--tertiary);
+      }
+      .choice[disabled] {
+        opacity: 0.38;
+      }
+
+      .plan,
+      .diff,
+      .settings-block,
+      .stage-card {
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .plan-h,
+      .diff-h,
+      .block-h,
+      .stage-h {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 12px;
+        border-bottom: 1px solid var(--line);
+        font-weight: 540;
+      }
+      .plan-h small,
+      .diff-h small,
+      .block-h small,
+      .stage-h small {
+        color: var(--tertiary);
+        font-weight: 400;
+      }
+      .task {
+        display: grid;
+        grid-template-columns: 16px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: center;
+        min-height: 34px;
+        padding: 0 12px;
+        border-top: 1px solid var(--line);
+      }
+      .task:first-of-type {
+        border-top: 0;
+      }
+      .check {
+        width: 13px;
+        height: 13px;
+        border-radius: 50%;
+        border: 1.5px solid var(--tertiary);
+      }
+      .check.done {
+        background: var(--ok);
+        border-color: var(--ok);
+      }
+      .check.run {
+        border-color: var(--text);
+        border-top-color: transparent;
+      }
+      .owner,
+      select.field,
+      input.field,
+      textarea.field {
+        height: 26px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--secondary);
+        padding: 0 6px;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
+
+      .lanes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        padding: 10px 12px 12px;
+      }
+      .lane {
+        min-width: 0;
+      }
+      .lane b {
+        display: block;
+        font-weight: 540;
+        font-size: 12px;
+      }
+      .lane span {
+        display: block;
+        color: var(--tertiary);
+        font-size: 12px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .bar {
+        height: 2px;
+        margin: 0 12px 10px;
+        background: var(--selected);
+        border-radius: 1px;
+        overflow: hidden;
+      }
+      .bar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--text);
+      }
+
+      .result p {
+        margin: 0 0 8px;
+      }
+      .evidence {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin: 0 0 10px;
+      }
+      .evidence span {
+        height: 22px;
+        padding: 0 8px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--secondary);
+        font-size: 11px;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .dock {
+        flex: none;
+        padding: 0 24px 16px;
+      }
+      .stagebar {
+        width: min(680px, 100%);
+        margin: 0 auto 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border: 1px solid var(--line-strong);
+        border-radius: 10px;
+        background: var(--surface);
+      }
+      .stagebar b {
+        font-weight: 540;
+      }
+      .stagebar small {
+        color: var(--tertiary);
+      }
+      .composer-box {
+        width: min(680px, 100%);
+        margin: 0 auto;
+        padding: 10px 10px 8px 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        background: var(--surface);
+      }
+      .composer-box:focus-within {
+        border-color: rgba(255, 255, 255, 0.24);
+      }
+      .composer-box textarea,
+      .empty-thread textarea {
+        width: 100%;
+        min-height: 42px;
+        border: 0;
+        resize: none;
+        background: none;
+        outline: none;
+        color: var(--text);
+      }
+      .composer-box textarea::placeholder,
+      .empty-thread textarea::placeholder {
+        color: var(--tertiary);
+      }
+      .composer-bar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .chip {
+        height: 24px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 0 8px;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .chip:hover {
+        color: var(--text);
+        border-color: var(--line-strong);
+      }
+      .send {
+        width: 28px;
+        height: 28px;
+        margin-left: auto;
+        border: 0;
+        border-radius: 7px;
+        background: var(--text);
+        color: #111;
+        display: grid;
+        place-items: center;
+      }
+
+      .empty-thread,
+      .home-start {
+        width: min(680px, 100%);
+        margin: 0 auto;
+        padding: 24px;
+      }
+      .empty-thread {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .empty-thread h1,
+      .home-start h1 {
+        margin-bottom: 6px;
+      }
+      .empty-thread p {
+        margin: 0 0 14px;
+        color: var(--secondary);
+      }
+      .suggest {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        margin-top: 10px;
+      }
+      .suggest button {
+        min-height: 32px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 6px;
+        background: none;
+        color: var(--secondary);
+        text-align: left;
+      }
+      .suggest button:hover {
+        background: var(--hover);
+        color: var(--text);
+      }
+
+      .diff {
+        margin-bottom: 10px;
+      }
+      pre {
+        margin: 0;
+        padding: 8px 0;
+        font: 12px/1.55 var(--mono);
+        overflow: auto;
+      }
+      .dl {
+        display: block;
+        padding: 0 12px;
+        white-space: pre-wrap;
+      }
+      .dl.add {
+        background: var(--add);
+        color: var(--add-text);
+      }
+      .dl.del {
+        background: var(--del);
+        color: var(--del-text);
+      }
+
+      .settings {
+        display: grid;
+        grid-template-columns: 168px minmax(0, 1fr);
+        flex: 1;
+        min-height: 0;
+      }
+      .settings-nav {
+        border-right: 1px solid var(--line);
+        padding: 14px 8px;
+        overflow: auto;
+      }
+      .settings-body {
+        overflow: auto;
+      }
+      .settings-block {
+        margin-bottom: 14px;
+      }
+      .set-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 16px;
+        align-items: center;
+        padding: 11px 12px;
+        border-top: 1px solid var(--line);
+      }
+      .set-row:first-of-type {
+        border-top: 0;
+      }
+      .set-row b {
+        display: block;
+        font-weight: 540;
+      }
+      .set-row small {
+        display: block;
+        margin-top: 2px;
+        color: var(--tertiary);
+      }
+      .toggle {
+        width: 32px;
+        height: 18px;
+        border: 0;
+        border-radius: 9px;
+        background: var(--selected);
+        position: relative;
+      }
+      .toggle::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--secondary);
+      }
+      .toggle.on {
+        background: var(--text);
+      }
+      .toggle.on::after {
+        left: 16px;
+        background: #111;
+      }
+      select.field,
+      input.field {
+        min-width: 168px;
+      }
+      textarea.field {
+        width: 100%;
+        min-height: 72px;
+        padding: 8px;
+        height: auto;
+      }
+
+      .panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        border-left: 1px solid var(--line);
+        background: var(--sidebar);
+        overflow: hidden;
+      }
+      .app:not(.panel-open) .panel {
+        border: 0;
+      }
+      .panel-h {
+        height: var(--header-h);
+        display: flex;
+        align-items: center;
+        padding: 0 12px 0 14px;
+        border-bottom: 1px solid var(--line);
+        font-weight: 540;
+        flex: none;
+      }
+      .panel-b {
+        flex: 1;
+        overflow: auto;
+        padding: 12px 14px 20px;
+      }
+      .panel-sec {
+        margin-bottom: 16px;
+      }
+      .panel-sec h2 {
+        margin: 0 0 6px;
+        color: var(--tertiary);
+        font-size: 11px;
+        font-weight: 560;
+      }
+      .kv {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 3px 0;
+        color: var(--secondary);
+      }
+      .kv b {
+        color: var(--text);
+        font-weight: 500;
+      }
+      .mem {
+        padding: 3px 0;
+        color: var(--secondary);
+        font-size: 12px;
+      }
+      .agent-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 0;
+        color: var(--secondary);
+      }
+      .agent-row b {
+        color: var(--text);
+        font-weight: 500;
+        margin-left: auto;
+        font-size: 12px;
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        display: none;
+        justify-content: center;
+        padding-top: 14vh;
+        background: rgba(0, 0, 0, 0.45);
+        z-index: 20;
+      }
+      .overlay.on {
+        display: flex;
+      }
+      .palette {
+        width: min(520px, calc(100% - 32px));
+        border: 1px solid var(--line-strong);
+        border-radius: 12px;
+        background: var(--surface);
+        overflow: hidden;
+      }
+      .palette input {
+        width: 100%;
+        height: 44px;
+        padding: 0 14px;
+        border: 0;
+        border-bottom: 1px solid var(--line);
+        background: none;
+        outline: none;
+      }
+      .palette-list {
+        max-height: 320px;
+        overflow: auto;
+        padding: 6px;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 20px;
+        transform: translateX(-50%);
+        display: none;
+        padding: 8px 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 8px;
+        background: var(--surface);
+        z-index: 30;
+      }
+      .toast.on {
+        display: block;
+      }
+
+      @media (max-width: 980px) {
+        .app,
+        .app.panel-open {
+          grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+        }
+        .panel {
+          display: none;
+        }
+        .lanes {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app" id="app">
+      <aside class="sidebar">
+        <div class="side-top">
+          <div class="wordmark">Layer</div>
+          <div class="spacer"></div>
+          <button class="icon-btn" title="Search ⌘K" aria-label="Search" onclick="openPalette()">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+          </button>
+          <button
+            class="icon-btn"
+            title="Hide sidebar"
+            aria-label="Hide sidebar"
+            onclick="toggleSidebar()"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M9 4v16" />
+            </svg>
+          </button>
+        </div>
+        <button class="company" id="companyBtn" aria-expanded="false" onclick="toggleCompanyMenu()">
+          <span class="company-mark" id="companyMark">A</span>
+          <span
+            ><b id="companyName">Anneal</b
+            ><small id="companyMeta">2 repos · 2 workstreams</small></span
+          >
+          <span class="chev">▾</span>
+        </button>
+        <div class="menu" id="companyMenu" hidden></div>
+        <div class="nav">
+          <button class="row" onclick="newChat()"><span>New chat</span><kbd>⌘N</kbd></button>
+          <button class="row" data-view="home" onclick="go('home')">
+            <span>Home</span><span class="count warn" id="homeCount">2</span>
+          </button>
+          <button class="row" data-view="automations" onclick="go('automations')">
+            <span>Automations</span>
+          </button>
+        </div>
+        <div class="tree" id="tree"></div>
+        <div class="side-foot">
+          <button class="account" onclick="go('settings')">
+            <span class="avatar">H</span>
+            <span>Hamza</span>
+          </button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="header">
+          <button
+            class="icon-btn"
+            id="showSidebar"
+            hidden
+            aria-label="Show sidebar"
+            onclick="toggleSidebar()"
+          >
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M9 4v16" />
+            </svg>
+          </button>
+          <div class="crumb" id="crumb"></div>
+          <div class="spacer"></div>
+          <span class="status" id="statusPill" hidden></span>
+          <div class="seg" id="threadTabs" hidden>
+            <button class="on" data-tab="chat" onclick="setTab('chat')">Chat</button>
+            <button data-tab="plan" onclick="setTab('plan')">Plan</button>
+            <button data-tab="changes" onclick="setTab('changes')">
+              Changes<span class="n" id="changeCount"></span>
+            </button>
+          </div>
+          <button class="icon-btn" aria-label="Toggle details" onclick="togglePanel()">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M15 4v16" />
+            </svg>
+          </button>
+        </div>
+
+        <section class="view on" id="view-home">
+          <div class="scroll"><div class="page" id="home"></div></div>
+          <div class="dock">
+            <div class="composer-box">
+              <textarea
+                id="homeInput"
+                rows="2"
+                placeholder="Start work in this company"
+                onkeydown="
+                  if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    sendHome();
+                  }
+                "
+              ></textarea>
+              <div class="composer-bar">
+                <button class="chip" id="homeMode" onclick="toggleMode()"></button>
+                <span class="chip" id="homeRepo"></span>
+                <button class="send" aria-label="Send" onclick="sendHome()">
+                  <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="view" id="view-automations">
+          <div class="scroll"><div class="page" id="automations"></div></div>
+        </section>
+        <section class="view" id="view-settings">
+          <div class="settings">
+            <div class="settings-nav" id="settingsNav"></div>
+            <div class="settings-body"><div class="page" id="settingsBody"></div></div>
+          </div>
+        </section>
+        <section class="view" id="view-chat">
+          <div class="feed" id="feed"></div>
+          <div class="dock" id="dock">
+            <div class="stagebar" id="stagebar" hidden></div>
+            <div class="composer-box" id="composerBox">
+              <textarea
+                id="input"
+                rows="2"
+                placeholder="Describe the outcome"
+                onkeydown="
+                  if (event.key === 'Enter' && !event.shiftKey) {
+                    event.preventDefault();
+                    send();
+                  }
+                "
+              ></textarea>
+              <div class="composer-bar">
+                <button class="chip" id="modeChip" onclick="toggleMode()"></button>
+                <span class="chip" id="repoChip"></span>
+                <span class="chip" id="whereChip">MacBook Pro</span>
+                <button class="send" aria-label="Send" onclick="send()">
+                  <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="view" id="view-plan">
+          <div class="scroll"><div class="page" id="planPage"></div></div>
+        </section>
+        <section class="view" id="view-changes">
+          <div class="scroll"><div class="page" id="changesPage"></div></div>
+        </section>
+      </main>
+
+      <aside class="panel">
+        <div class="panel-h" id="panelTitle">Details</div>
+        <div class="panel-b" id="panel"></div>
+      </aside>
+    </div>
+
+    <div class="overlay" id="palette" onclick="if (event.target === this) closePalette();">
+      <div class="palette">
+        <input
+          id="paletteInput"
+          placeholder="Search chats and commands"
+          oninput="renderPalette()"
+          onkeydown="paletteKey(event)"
+        />
+        <div class="palette-list" id="paletteList"></div>
+      </div>
+    </div>
+    <div class="toast" id="toast"></div>
+
+    <script>
+      const companies = [
+        {
+          id: "anneal",
+          name: "Anneal",
+          repos: ["anneal/api", "anneal/web"],
+          context: "TypeScript, Postgres, Stripe. Never touch prod on Fridays.",
+          memory: [
+            "Prices are stored in pence, never pounds",
+            "Deploys go through Wrangler, not the dashboard",
+            "Keep PRs under 300 lines",
+          ],
+          streams: [
+            {
+              id: "billing",
+              name: "Billing",
+              open: true,
+              all: false,
+              memory: ["Stripe API pinned to 2026-09 v2", "Webhooks stay on v1 until Q1"],
+              chats: [
+                { id: "stripe", title: "Stripe v2 migration", status: "ok" },
+                { id: "pricing", title: "Pricing page", status: "wait" },
+                { id: "invoices", title: "Invoice emails", status: "" },
+                { id: "refunds", title: "Refund flow", status: "" },
+              ],
+            },
+            {
+              id: "reliability",
+              name: "Reliability",
+              open: true,
+              all: true,
+              memory: ["checkout.spec is flaky on CI only"],
+              chats: [{ id: "flaky", title: "Fix flaky CI tests", status: "wait" }],
+            },
+          ],
+        },
+        {
+          id: "utilities",
+          name: "utilities.supply",
+          repos: ["utilities/typefolio", "utilities/wholeboard"],
+          context: "Small tools studio. Keep bundles tiny.",
+          memory: ["Keep bundles under 50 KB", "Polar handles all payments"],
+          streams: [
+            {
+              id: "typefolio",
+              name: "Typefolio",
+              open: true,
+              all: true,
+              memory: ["Paywall copy approved on 12 Dec"],
+              chats: [{ id: "polar", title: "Polar paywall", status: "" }],
+            },
+            {
+              id: "wholeboard",
+              name: "Wholeboard",
+              open: false,
+              all: true,
+              memory: [],
+              chats: [{ id: "store", title: "Chrome Web Store update", status: "" }],
+            },
+            { id: "growth", name: "Growth", open: true, all: true, memory: [], chats: [] },
+          ],
+        },
+      ];
+
+      const crew = {
+        lead: "Claude Opus 5.6",
+        builder: "SWE 2.1",
+        reviewer: "Gemini 3.1 Pro",
+        builders: 2,
+      };
+      const policy = { plan: true, push: true, prod: true };
+      const automations = [
+        {
+          name: "Nightly dependency updates",
+          company: "Anneal",
+          when: "Every day at 02:00",
+          on: true,
+        },
+        {
+          name: "Triage new Linear bugs",
+          company: "Anneal",
+          when: "When an issue is labelled bug",
+          on: true,
+        },
+        {
+          name: "Weekly bundle size check",
+          company: "utilities.supply",
+          when: "Mondays at 09:00",
+          on: false,
+        },
+      ];
+
+      let companyId = "anneal";
+      let view = "home";
+      let tab = "chat";
+      let streamId = null;
+      let chatId = null;
+      let settingsSec = "crew";
+      let factory = true;
+      let paused = false;
+      let stopped = false;
+      let tasks = [];
+      let run = idleRun();
+      const transcripts = {};
+      const sessions = {};
+
+      function idleRun() {
+        return {
+          stage: "idle",
+          question: null,
+          files: 0,
+          evidence: [],
+          approval: null,
+          progress: 0,
+          lanes: [],
+          agents: [],
+        };
+      }
+      function company() {
+        return companies.find((c) => c.id === companyId);
+      }
+      function stream() {
+        return company().streams.find((s) => s.id === streamId) || null;
+      }
+      function chat() {
+        return stream()?.chats.find((c) => c.id === chatId) || null;
+      }
+      function key() {
+        return companyId + ":" + streamId + ":" + chatId;
+      }
+      function $(id) {
+        return document.getElementById(id);
+      }
+      function needsYou() {
+        return companies.flatMap((c) =>
+          c.streams.flatMap((s) =>
+            s.chats
+              .filter((ch) => ch.status === "wait")
+              .map((ch) => ({ company: c, stream: s, chat: ch })),
+          ),
+        );
+      }
+      function inMotion() {
+        return companies.flatMap((c) =>
+          c.streams.flatMap((s) =>
+            s.chats
+              .filter((ch) => ch.status === "run")
+              .map((ch) => ({ company: c, stream: s, chat: ch })),
+          ),
+        );
+      }
+      function stageLabel() {
+        return (
+          {
+            idle: "Idle",
+            reading: "Reading",
+            question: "Waiting on you",
+            plan: "Plan ready",
+            working: "Building",
+            review: "Reviewing",
+            result: "Ready for you",
+            done: "Accepted",
+          }[run.stage] || "Idle"
+        );
+      }
+      function persist() {
+        if (!chatId) return;
+        sessions[key()] = {
+          run: structuredClone(run),
+          tasks: structuredClone(tasks),
+          html: transcripts[key()] || "",
+        };
+      }
+      function restore() {
+        const saved = sessions[key()];
+        if (!saved) return false;
+        run = structuredClone(saved.run);
+        tasks = structuredClone(saved.tasks);
+        transcripts[key()] = saved.html;
+        return true;
+      }
+
+      function toast(text) {
+        const el = $("toast");
+        el.textContent = text;
+        el.classList.add("on");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("on"), 1800);
+      }
+
+      function renderSidebar() {
+        const c = company();
+        $("companyMark").textContent = c.name[0].toUpperCase();
+        $("companyName").textContent = c.name;
+        $("companyMeta").textContent =
+          c.repos.length + " repos · " + c.streams.length + " workstreams";
+        $("companyMenu").innerHTML =
+          companies
+            .map(
+              (item) =>
+                `<button class="row ${item.id === companyId ? "on" : ""}" onclick="switchCompany('${item.id}')">${item.name}</button>`,
+            )
+            .join("") +
+          `<button class="row" onclick="go('settings'); settingsSec='company'; render()">Company settings</button>`;
+        $("tree").innerHTML =
+          `<div class="section">Workstreams<button class="icon-btn" aria-label="New workstream" onclick="newStream()">+</button></div>` +
+          c.streams
+            .map((s) => {
+              const visible = s.all ? s.chats : s.chats.slice(0, 2);
+              return `<div class="stream ${s.open ? "" : "closed"}">
+        <div class="stream-h" onclick="toggleStream('${s.id}')">
+          <span class="name">${s.name}</span>
+          <button class="icon-btn" aria-label="New chat in ${s.name}" onclick="event.stopPropagation();newChat('${s.id}')">+</button>
+        </div>
+        ${visible
+          .map(
+            (ch) => `
+          <button class="row chat ${inThread() && chatId === ch.id ? "on" : ""}" onclick="openChat('${c.id}','${s.id}','${ch.id}')">
+            <span class="dot ${ch.status}"></span><span class="title">${ch.title}</span>
+          </button>`,
+          )
+          .join("")}
+        ${!s.all && s.chats.length > 2 ? `<button class="row more" onclick="showAll('${s.id}')">Show ${s.chats.length - 2} more</button>` : ""}
+        ${s.chats.length === 0 ? `<button class="row chat" onclick="newChat('${s.id}')">Start the first chat</button>` : ""}
+      </div>`;
+            })
+            .join("");
+        document
+          .querySelectorAll(".nav .row[data-view]")
+          .forEach((el) => el.classList.toggle("on", el.dataset.view === view));
+        $("homeCount").textContent = String(needsYou().length);
+        const mode = factory ? "Factory" : "Single agent";
+        $("modeChip").textContent = mode;
+        $("homeMode").textContent = mode;
+        $("repoChip").textContent =
+          (stream() &&
+            company().repos.find((r) => r.endsWith("/" + stream().name.toLowerCase()))) ||
+          company().repos[0] ||
+          "No repo";
+        $("homeRepo").textContent = company().repos[0] || "No repo";
+      }
+
+      function renderHome() {
+        const waiting = needsYou();
+        const moving = inMotion();
+        $("home").innerHTML = `
+    <h1>${company().name}</h1>
+    <p class="lede">${company().context}</p>
+    <div class="group">
+      <h2>Needs you</h2>
+      <div class="list">
+        ${
+          waiting
+            .map(
+              (item) => `
+          <div class="item">
+            <div>
+              <b>${item.chat.id === "pricing" ? "Review Pricing page" : "Answer a question"}</b>
+              <small>${item.company.name} · ${item.stream.name} · ${item.chat.id === "pricing" ? "Tests passed, review approved" : "Lead is waiting"}</small>
+            </div>
+            <button class="btn ${item.chat.id === "pricing" ? "" : "secondary"}" onclick="openChat('${item.company.id}','${item.stream.id}','${item.chat.id}')">${item.chat.id === "pricing" ? "Review" : "Answer"}</button>
+          </div>`,
+            )
+            .join("") ||
+          `<div class="item"><div><b>Nothing waiting</b><small>Questions and reviews land here.</small></div></div>`
+        }
+      </div>
+    </div>
+    ${
+      moving.length
+        ? `<div class="group"><h2>In motion</h2><ul class="plain">${moving
+            .map(
+              (item) =>
+                `<li><button onclick="openChat('${item.company.id}','${item.stream.id}','${item.chat.id}')"><span class="dot run"></span><span>${item.chat.title}</span><span class="sub">${item.stream.name}</span></button></li>`,
+            )
+            .join("")}</ul></div>`
+        : ""
+    }
+    <div class="group">
+      <h2>Repos</h2>
+      <ul class="plain">${company()
+        .repos.map(
+          (r) =>
+            `<li><span style="display:flex;align-items:center;min-height:30px"><span>${r}</span><span class="sub">GitHub</span></span></li>`,
+        )
+        .join("")}</ul>
+    </div>`;
+        $("homeInput").placeholder = "Start work in " + company().name;
+      }
+
+      function renderAutomations() {
+        $("automations").innerHTML = `
+    <h1>Automations</h1>
+    <p class="lede">Scheduled work. Anything that needs a decision comes back to Home.</p>
+    <div class="settings-block">
+      <div class="block-h">Active and paused <span class="spacer"></span><button class="btn secondary" onclick="addAutomation()">New</button></div>
+      ${automations
+        .map(
+          (a, i) => `
+        <div class="set-row">
+          <div><b>${a.name}</b><small>${a.company} · ${a.when}</small></div>
+          <button class="toggle ${a.on ? "on" : ""}" aria-label="Toggle ${a.name}" onclick="automations[${i}].on=!automations[${i}].on;renderAutomations()"></button>
+        </div>`,
+        )
+        .join("")}
+    </div>`;
+      }
+
+      function renderSettings() {
+        const sections = [
+          ["company", "Company"],
+          ["crew", "Crew"],
+          ["approvals", "Approvals"],
+          ["connections", "Connections"],
+          ["appearance", "Appearance"],
+        ];
+        $("settingsNav").innerHTML = sections
+          .map(
+            ([id, label]) =>
+              `<button class="row ${settingsSec === id ? "on" : ""}" onclick="settingsSec='${id}';renderSettings()">${label}</button>`,
+          )
+          .join("");
+        const c = company();
+        const pages = {
+          company: `<h1>${c.name}</h1><p class="lede">Context and memory for this company.</p>
+      <div class="settings-block"><div class="block-h">Context</div><div class="set-row" style="grid-template-columns:1fr"><textarea class="field" oninput="company().context=this.value">${c.context}</textarea></div></div>
+      <div class="settings-block"><div class="block-h">Memory</div>${c.memory.map((m) => `<div class="set-row"><div><b>${m}</b></div></div>`).join("")}</div>
+      <div class="settings-block"><div class="block-h">Workstream memory</div>${c.streams.map((s) => `<div class="set-row"><div><b>${s.name}</b><small>${s.memory.join(" · ") || "Nothing yet"}</small></div></div>`).join("")}</div>
+      <div class="settings-block"><div class="block-h">Repos</div>${c.repos.map((r) => `<div class="set-row"><div><b>${r}</b><small>GitHub</small></div></div>`).join("")}</div>`,
+          crew: `<h1>Crew</h1><p class="lede">Who does the work. Change this when you want, not on every chat.</p>
+      <div class="settings-block"><div class="block-h">Default crew</div>
+        ${[
+          ["lead", "Lead", "Plans and decides when work is done."],
+          ["builder", "Builder", "Writes the change."],
+          ["reviewer", "Reviewer", "Reads the diff and runs checks."],
+        ]
+          .map(
+            ([k, label, help]) => `
+          <div class="set-row"><div><b>${label}</b><small>${help}</small></div>
+          <select class="field" onchange="crew.${k}=this.value">${["Claude Opus 5.6", "SWE 2.1", "Gemini 3.1 Pro", "Claude Sonnet"].map((m) => `<option ${m === crew[k] ? "selected" : ""}>${m}</option>`).join("")}</select></div>`,
+          )
+          .join("")}
+        <div class="set-row"><div><b>Parallel builders</b><small>More builders finish sooner and cost more.</small></div>
+          <select class="field" onchange="crew.builders=+this.value">${[1, 2, 3, 4].map((n) => `<option ${n === crew.builders ? "selected" : ""}>${n}</option>`).join("")}</select></div>
+      </div>`,
+          approvals: `<h1>Approvals</h1><p class="lede">What the crew must ask before doing.</p>
+      <div class="settings-block"><div class="block-h">Ask me before</div>
+        ${[
+          ["plan", "Starting a plan"],
+          ["push", "Opening a pull request"],
+          ["prod", "Touching production"],
+        ]
+          .map(
+            ([k, label]) => `
+          <div class="set-row"><div><b>${label}</b></div><button class="toggle ${policy[k] ? "on" : ""}" onclick="policy.${k}=!policy.${k};renderSettings()"></button></div>`,
+          )
+          .join("")}
+      </div>`,
+          connections: `<h1>Connections</h1><p class="lede">Accounts the crew can use.</p>
+      <div class="settings-block"><div class="block-h">Providers</div>
+        <div class="set-row"><div><b>Anthropic</b><small>Connected</small></div><button class="btn secondary">Manage</button></div>
+        <div class="set-row"><div><b>Google</b><small>Connected</small></div><button class="btn secondary">Manage</button></div>
+        <div class="set-row"><div><b>OpenAI</b><small>Not connected</small></div><button class="btn">Connect</button></div>
+      </div>`,
+          appearance: `<h1>Appearance</h1><p class="lede">How Layer looks.</p>
+      <div class="settings-block"><div class="set-row"><div><b>Theme</b></div><select class="field"><option>Dark</option></select></div></div>`,
+        };
+        $("settingsBody").innerHTML = pages[settingsSec];
+      }
+
+      function seedTranscript(ch) {
+        if (restore()) return;
+        if (transcripts[key()]) return;
+        if (ch.id === "pricing") {
+          run = {
+            stage: "result",
+            question: null,
+            files: 6,
+            evidence: ["212 tests passed", "Typecheck clean", "Reviewer approved"],
+            approval: "Open pull request",
+            progress: 100,
+            lanes: [],
+            agents: [["Lead", "Waiting on you"]],
+          };
+          tasks = [
+            { title: "Update pricing copy and amounts", owner: "Builder", status: "done" },
+            { title: "Review the diff", owner: "Reviewer", status: "done" },
+            { title: "Open pull request", owner: "Lead", status: "todo" },
+          ];
+          transcripts[key()] = `
+      <div class="msg-user">Update the pricing page for the new plans.</div>
+      <div class="turn"><div class="who">Lead</div><p class="recall">Recalled 3 memories from Anneal and Billing.</p></div>
+      <div class="turn"><div class="who">Lead</div><p>The page now shows the three plans. Amounts are in pence.</p></div>
+      <div class="turn"><div class="who">Reviewer</div><p>Tests passed. One nit on spacing, not blocking.</p></div>
+      ${resultCard("Ready for you. 6 files changed, +41 −18.")}`;
+        } else if (ch.id === "flaky") {
+          run = {
+            stage: "question",
+            question: "Is the flake only on CI?",
+            files: 0,
+            evidence: [],
+            approval: null,
+            progress: 0,
+            lanes: [],
+            agents: [["Lead", "Waiting on you"]],
+          };
+          transcripts[key()] = `
+      <div class="msg-user">Fix the flaky checkout test.</div>
+      <div class="turn"><div class="who">Lead</div><p class="recall">Recalled 1 memory from Reliability.</p></div>
+      <div class="turn"><div class="who">Lead</div><p>The failure only shows up on CI. I need one decision before I change the timeout.</p>
+        ${choiceBlock([
+          ["Yes, CI only", "Yes, CI only"],
+          ["No, it fails locally too", "No, it fails locally too"],
+        ])}
+      </div>`;
+        } else if (ch.id === "stripe") {
+          run = {
+            stage: "done",
+            question: null,
+            files: 6,
+            evidence: ["212 tests passed", "PR #46 opened"],
+            approval: null,
+            progress: 100,
+            lanes: [],
+            agents: [],
+          };
+          tasks = [
+            { title: "Swap charges for v2 payments", owner: "Builder", status: "done" },
+            { title: "Write v2 tests", owner: "Builder", status: "done" },
+            { title: "Open pull request", owner: "Lead", status: "done" },
+          ];
+          transcripts[key()] = `
+      <div class="msg-user">Migrate Stripe calls to v2 and open a PR.</div>
+      <div class="turn"><div class="who">Lead</div><p>PR #46 is open. Merge it when you are ready.</p></div>`;
+        } else {
+          transcripts[key()] = "";
+        }
+        persist();
+      }
+
+      function choiceBlock(options) {
+        return `<div class="choices">${options
+          .map(
+            (opt, i) =>
+              `<button class="choice" onclick="answerQuestion('${opt[0].replace(/'/g, "\\'")}')"><kbd>${i + 1}</kbd>${opt[1]}</button>`,
+          )
+          .join("")}</div>`;
+      }
+      function planCard() {
+        return `<div class="plan" id="planCard"><div class="plan-h">Plan <small>${tasks.length} tasks · ${factory ? crew.builders + " builders" : "1 agent"}</small></div>
+    ${tasks
+      .map(
+        (
+          t,
+          i,
+        ) => `<div class="task"><span class="check ${t.status === "done" ? "done" : t.status === "doing" ? "run" : ""}"></span><span>${t.title}</span>
+      <select class="owner" ${run.stage !== "plan" ? "disabled" : ""} onchange="tasks[${i}].owner=this.value;persist()">${["Lead", "Builder", "Reviewer"].map((o) => `<option ${o === t.owner ? "selected" : ""}>${o}</option>`).join("")}</select></div>`,
+      )
+      .join("")}</div><!--/planCard-->`;
+      }
+      function syncPlan() {
+        transcripts[key()] = (transcripts[key()] || "").replace(
+          /<div class="plan" id="planCard">[\s\S]*?<!--\/planCard-->/,
+          planCard(),
+        );
+      }
+      function resultCard(text) {
+        return `<div class="stage-card result" style="padding:12px"><p>${text}</p>
+    <div class="evidence">${run.evidence.map((e) => `<span>${e}</span>`).join("")}</div>
+    </div><!--/resultCard-->`;
+      }
+      function workingCard() {
+        const live = run.stage === "working" || run.stage === "review";
+        return `<div class="stage-card" id="workCard"><div class="stage-h">${live ? "Working" : "Finished"} <small id="pct">${run.progress}%</small><span class="spacer"></span>
+    ${
+      live
+        ? `<button class="btn ghost" onclick="togglePause()">${paused ? "Resume" : "Pause"}</button>
+    <button class="btn ghost" onclick="stopRun()">Stop</button>`
+        : ""
+    }</div>
+    <div class="bar"><i id="bar" style="width:${run.progress}%"></i></div>
+    <div class="lanes">${run.lanes.map((l) => `<div class="lane"><b>${l.name}</b><span>${l.now}</span></div>`).join("")}</div></div><!--/workCard-->`;
+      }
+      function syncWorkCard() {
+        transcripts[key()] = (transcripts[key()] || "").replace(
+          /<div class="stage-card" id="workCard">[\s\S]*?<!--\/workCard-->/,
+          workingCard(),
+        );
+      }
+
+      function renderChat() {
+        const ch = chat();
+        const feed = $("feed");
+        if (!ch) {
+          feed.innerHTML = `<div class="empty-thread"><h1>What should we build?</h1>
+      <p>Scoped to ${company().repos.join(" and ")}. You approve the plan before anything runs.</p>
+      <div class="composer-box"><textarea id="emptyInput" rows="3" placeholder="Describe the outcome" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendEmpty()}"></textarea>
+      <div class="composer-bar"><button class="chip" onclick="toggleMode()">${factory ? "Factory" : "Single agent"}</button><span class="chip">${company().repos[0]}</span>
+      <button class="send" aria-label="Send" onclick="sendEmpty()"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button></div></div>
+      <div class="suggest">
+        <button onclick="startSuggestion('Migrate Stripe calls to v2 and open a PR')">Migrate Stripe calls to v2</button>
+        <button onclick="startSuggestion('Add usage-based billing to the pricing page')">Add usage-based billing</button>
+        <button onclick="startSuggestion('Fix the flaky checkout test')">Fix the flaky checkout test</button>
+      </div></div>`;
+          $("dock").hidden = true;
+          return;
+        }
+        $("dock").hidden = false;
+        seedTranscript(ch);
+        const html = transcripts[key()];
+        if (!html) {
+          feed.innerHTML = `<div class="empty-thread"><h1>${ch.title}</h1><p>Describe the outcome for ${stream().name}.</p></div>`;
+        } else {
+          feed.innerHTML = `<div class="thread">${html}</div>`;
+          feed.scrollTop = feed.scrollHeight;
+        }
+        renderStagebar();
+      }
+
+      function renderStagebar() {
+        const bar = $("stagebar");
+        if (run.stage === "question") {
+          bar.hidden = false;
+          bar.innerHTML = `<b>Waiting on you</b><small>${run.question || "Lead needs a decision"}</small><span class="spacer"></span>`;
+        } else if (run.stage === "plan") {
+          bar.hidden = false;
+          bar.innerHTML = `<b>Plan ready</b><small>${tasks.length} tasks</small><span class="spacer"></span>
+      <button class="btn" onclick="approvePlan()">Approve and build</button>
+      <button class="btn ghost" onclick="$('input').focus()">Edit</button>`;
+        } else if (run.stage === "working" || run.stage === "review") {
+          bar.hidden = false;
+          bar.innerHTML = `<b>${run.stage === "review" ? "Reviewing" : "Building"}</b><small>${run.progress}%</small><span class="spacer"></span>
+      <button class="btn ghost" onclick="togglePause()">${paused ? "Resume" : "Pause"}</button>
+      <button class="btn ghost" onclick="stopRun()">Stop</button>`;
+        } else if (run.stage === "result") {
+          bar.hidden = false;
+          bar.innerHTML = `<b>Ready for you</b><small>${run.files} files · ${run.evidence[0] || "reviewed"}</small><span class="spacer"></span>
+      <button class="btn" onclick="acceptResult()">Accept and open PR</button>
+      <button class="btn secondary" onclick="setTab('changes')">View changes</button>
+      <button class="btn ghost" onclick="$('input').focus()">Send back</button>`;
+        } else {
+          bar.hidden = true;
+          bar.innerHTML = "";
+        }
+      }
+
+      function renderPlan() {
+        $("planPage").innerHTML = tasks.length
+          ? `
+    <h1>${chat()?.title || "Plan"}</h1>
+    <p class="lede">The crew ticks this off as the run moves.</p>
+    ${planCard()}`
+          : `<h1>Plan</h1><p class="lede">No plan yet. Start a chat and approve one.</p>`;
+      }
+
+      function renderChanges() {
+        $("changesPage").innerHTML = run.files
+          ? `
+    <h1>Changes</h1>
+    <p class="lede">${run.files} files · +62 −29 · reviewed</p>
+    <div class="diff"><div class="diff-h">src/billing/charges.ts <small>+18 −11</small></div>
+      <pre><span class="dl del">- const res = await stripe.charges.create({ amount, currency })</span><span class="dl add">+ const res = await stripe.v2.payments.create({</span><span class="dl add">+   amount: { value: toPence(amount), currency },</span><span class="dl add">+ })</span></pre></div>
+    <div class="diff"><div class="diff-h">src/billing/customers.ts <small>+9 −4</small></div>
+      <pre><span class="dl del">- export const toPounds = (n) => n / 100</span><span class="dl add">+ export const toPence = (n) => Math.round(n * 100)</span></pre></div>
+    <div class="diff"><div class="diff-h">tests/billing/v2.test.ts <small>+44</small></div>
+      <pre><span class="dl add">+ it('charges in pence', async () => { … })</span></pre></div>`
+          : `<h1>Changes</h1><p class="lede">No changes in this chat yet.</p>`;
+      }
+
+      function renderPanel() {
+        const c = company();
+        const s = stream();
+        $("panelTitle").textContent = inThread() ? stageLabel() : "Details";
+        const agents = run.agents.length
+          ? run.agents
+              .map(
+                ([name, now]) =>
+                  `<div class="agent-row"><span class="dot ${run.stage === "working" || run.stage === "review" ? "run" : run.stage === "question" || run.stage === "plan" || run.stage === "result" ? "wait" : ""}"></span>${name}<b>${now}</b></div>`,
+              )
+              .join("")
+          : `<div class="mem">Idle.</div>`;
+        $("panel").innerHTML = `
+    <div class="panel-sec"><h2>Now</h2>
+      <div class="kv"><span>Status</span><b>${stageLabel()}</b></div>
+      <div class="kv"><span>Mode</span><b>${factory ? "Factory" : "Single agent"}</b></div>
+      ${chat() ? `<div class="kv"><span>Chat</span><b>${chat().title}</b></div>` : ""}
+    </div>
+    <div class="panel-sec"><h2>Crew</h2>${agents}
+      <div class="kv"><span>Lead</span><b>${crew.lead}</b></div>
+      <div class="kv"><span>Builder</span><b>${crew.builder} ×${factory ? crew.builders : 1}</b></div>
+      ${factory ? `<div class="kv"><span>Reviewer</span><b>${crew.reviewer}</b></div>` : ""}
+    </div>
+    <div class="panel-sec"><h2>Evidence</h2>
+      ${run.evidence.length ? run.evidence.map((e) => `<div class="mem">${e}</div>`).join("") : `<div class="mem">Nothing verified yet.</div>`}
+    </div>
+    <div class="panel-sec"><h2>Memory</h2>
+      ${c.memory.map((m) => `<div class="mem">${m}</div>`).join("")}
+      ${s ? s.memory.map((m) => `<div class="mem">${m}</div>`).join("") : ""}
+    </div>`;
+      }
+
+      function inThread() {
+        return view === "chat" || view === "plan" || view === "changes";
+      }
+
+      function renderChrome() {
+        const thread = inThread();
+        $("threadTabs").hidden = !thread;
+        document
+          .querySelectorAll("#threadTabs button")
+          .forEach((btn) => btn.classList.toggle("on", btn.dataset.tab === tab));
+        $("changeCount").textContent = run.files ? String(run.files) : "";
+        const pill = $("statusPill");
+        if (thread && run.stage !== "idle") {
+          pill.hidden = false;
+          pill.textContent = stageLabel();
+          pill.className =
+            "status" +
+            (run.stage === "question" || run.stage === "plan" || run.stage === "result"
+              ? " wait"
+              : run.stage === "working" || run.stage === "review"
+                ? " run"
+                : run.stage === "done"
+                  ? " ok"
+                  : "");
+        } else {
+          pill.hidden = true;
+        }
+        if (view === "home") $("crumb").innerHTML = "<b>Home</b>";
+        else if (view === "automations") $("crumb").innerHTML = "<b>Automations</b>";
+        else if (view === "settings") $("crumb").innerHTML = "<b>Settings</b>";
+        else
+          $("crumb").innerHTML =
+            `${company().name}${stream() ? " / " + stream().name : ""} / <b>${chat()?.title || "New chat"}</b>`;
+        document.querySelectorAll(".view").forEach((el) => el.classList.remove("on"));
+        const id = thread
+          ? tab === "chat"
+            ? "view-chat"
+            : tab === "plan"
+              ? "view-plan"
+              : "view-changes"
+          : "view-" + view;
+        $(id).classList.add("on");
+      }
+
+      function render() {
+        if (inThread() && chat()) seedTranscript(chat());
+        renderSidebar();
+        renderChrome();
+        if (view === "home") renderHome();
+        if (view === "automations") renderAutomations();
+        if (view === "settings") renderSettings();
+        if (inThread()) {
+          if (tab === "chat") renderChat();
+          if (tab === "plan") renderPlan();
+          if (tab === "changes") renderChanges();
+        }
+        renderPanel();
+      }
+
+      function go(next) {
+        persist();
+        view = next;
+        if (!inThread()) tab = "chat";
+        render();
+      }
+      function setTab(next) {
+        tab = next;
+        view = next === "chat" ? "chat" : next;
+        render();
+      }
+      function toggleSidebar() {
+        const hidden = $("app").classList.toggle("sidebar-hidden");
+        $("showSidebar").hidden = !hidden;
+      }
+      function togglePanel() {
+        $("app").classList.toggle("panel-open");
+      }
+      function toggleCompanyMenu() {
+        const open = $("companyMenu").hidden;
+        $("companyMenu").hidden = !open;
+        $("companyBtn").setAttribute("aria-expanded", String(open));
+      }
+      function toggleMode() {
+        factory = !factory;
+        toast(factory ? "Factory crew" : "Single agent");
+        render();
+      }
+      function toggleStream(id) {
+        const s = company().streams.find((x) => x.id === id);
+        if (s) s.open = !s.open;
+        renderSidebar();
+      }
+      function showAll(id) {
+        const s = company().streams.find((x) => x.id === id);
+        if (s) s.all = true;
+        renderSidebar();
+      }
+      function switchCompany(id) {
+        persist();
+        companyId = id;
+        streamId = null;
+        chatId = null;
+        $("companyMenu").hidden = true;
+        $("companyBtn").setAttribute("aria-expanded", "false");
+        go("home");
+      }
+      function newStream() {
+        const name = prompt("Workstream name", "Growth");
+        if (!name) return;
+        company().streams.push({
+          id: name.toLowerCase().replace(/\s+/g, "-"),
+          name,
+          open: true,
+          all: true,
+          memory: [],
+          chats: [],
+        });
+        render();
+      }
+      function newChat(id) {
+        persist();
+        const s = id ? company().streams.find((x) => x.id === id) : company().streams[0];
+        if (!s) return;
+        streamId = s.id;
+        chatId = null;
+        tab = "chat";
+        view = "chat";
+        run = idleRun();
+        tasks = [];
+        paused = stopped = false;
+        render();
+        setTimeout(() => ($("emptyInput") || $("input"))?.focus(), 0);
+      }
+      function openChat(cid, sid, id) {
+        persist();
+        companyId = cid;
+        streamId = sid;
+        chatId = id;
+        tab = "chat";
+        view = "chat";
+        if (!restore()) {
+          run = idleRun();
+          tasks = [];
+        }
+        paused = stopped = false;
+        render();
+      }
+      function sendHome() {
+        const value = $("homeInput").value.trim();
+        if (!value) return;
+        $("homeInput").value = "";
+        newChat();
+        startSuggestion(value);
+      }
+      function sendEmpty() {
+        const value = $("emptyInput").value.trim();
+        if (value) startSuggestion(value);
+      }
+      function send() {
+        const value = $("input").value.trim();
+        if (!value) return;
+        $("input").value = "";
+        if (!chatId) startSuggestion(value);
+        else if (run.stage === "result" || run.stage === "done") {
+          transcripts[key()] = (transcripts[key()] || "").replace(
+            /<div class="stage-card result"[\s\S]*?<!--\/resultCard-->/,
+            "",
+          );
+          transcripts[key()] +=
+            `<div class="msg-user">${escapeHtml(value)}</div><div class="turn"><div class="who">Lead</div><p>I’ll take that as a send-back and revise.</p></div>`;
+          run.stage = "working";
+          persist();
+          render();
+        } else {
+          transcripts[key()] =
+            (transcripts[key()] || "") + `<div class="msg-user">${escapeHtml(value)}</div>`;
+          persist();
+          renderChat();
+        }
+      }
+      function startSuggestion(text) {
+        const s = stream() || company().streams[0];
+        streamId = s.id;
+        const created = {
+          id: "chat-" + Date.now(),
+          title: text.length > 36 ? text.slice(0, 36) + "…" : text,
+          status: "run",
+        };
+        s.chats.unshift(created);
+        chatId = created.id;
+        tab = "chat";
+        view = "chat";
+        const memCount = company().memory.length + (s.memory?.length || 0);
+        transcripts[key()] = `<div class="msg-user">${escapeHtml(text)}</div>
+    <div class="turn"><div class="who">Lead</div><p class="note">Reading ${company().repos.join(" and ")}.</p>
+    <p class="recall">Recalled ${memCount} memories from ${company().name}${s ? " and " + s.name : ""}.</p></div>`;
+        run = {
+          stage: "reading",
+          question: null,
+          files: 0,
+          evidence: [],
+          approval: null,
+          progress: 8,
+          lanes: [],
+          agents: [["Lead", "Reading repos"]],
+        };
+        persist();
+        render();
+        setTimeout(askQuestion, 700);
+      }
+      function askQuestion() {
+        if (!chatId || run.stage !== "reading") return;
+        transcripts[key()] +=
+          `<div class="turn"><div class="who">Lead</div><p>One question before I plan.</p>
+    ${choiceBlock([
+      ["Include webhooks", "Include webhooks in this run"],
+      ["Leave webhooks for later", "Leave webhooks for later"],
+      ["You decide", "You decide"],
+    ])}</div>`;
+        run.stage = "question";
+        run.question = "Should webhooks move in this run?";
+        run.agents = [["Lead", "Waiting on you"]];
+        if (chat()) chat().status = "wait";
+        persist();
+        render();
+      }
+      function answerQuestion(answer) {
+        if (run.stage !== "question") return;
+        transcripts[key()] = (transcripts[key()] || "").replace(
+          /<div class="choices">[\s\S]*?<\/div>/,
+          "",
+        );
+        transcripts[key()] += `<div class="msg-user">${escapeHtml(answer)}</div>`;
+        tasks = factory
+          ? [
+              { title: "Swap charges for v2 payments", owner: "Builder", status: "todo" },
+              { title: "Update customer helpers", owner: "Builder", status: "todo" },
+              { title: "Write v2 tests", owner: "Builder", status: "todo" },
+              { title: "Review the diff and run checks", owner: "Reviewer", status: "todo" },
+              { title: "Open pull request", owner: "Lead", status: "todo" },
+            ]
+          : [
+              { title: "Swap charges for v2 payments", owner: "Lead", status: "todo" },
+              { title: "Update customer helpers", owner: "Lead", status: "todo" },
+              { title: "Write v2 tests", owner: "Lead", status: "todo" },
+              { title: "Open pull request", owner: "Lead", status: "todo" },
+            ];
+        if (String(answer).startsWith("Include"))
+          tasks.splice(factory ? 3 : 3, 0, {
+            title: "Migrate webhook signatures",
+            owner: factory ? "Builder" : "Lead",
+            status: "todo",
+          });
+        run.stage = "plan";
+        transcripts[key()] +=
+          `<div class="turn"><div class="who">Lead</div><p>Here is the plan. Change an owner if you want, then approve.</p>${planCard()}</div>`;
+        run.agents = [["Lead", "Waiting on approval"]];
+        if (chat()) chat().status = "wait";
+        persist();
+        render();
+      }
+      function approvePlan() {
+        if (run.stage !== "plan") return;
+        const openPlan = planCard();
+        const n = factory ? Math.min(crew.builders, 3) : 1;
+        const lanes = [];
+        for (let i = 0; i < n; i++)
+          lanes.push({ name: factory ? "Builder " + (i + 1) : "Lead", now: "Creating worktree" });
+        if (factory) lanes.push({ name: "Reviewer", now: "Waiting for code" });
+        tasks.forEach((t) => {
+          if (
+            t.owner === "Builder" ||
+            (!factory && t.owner === "Lead" && t.title !== "Open pull request")
+          )
+            t.status = "doing";
+        });
+        run = {
+          stage: "working",
+          question: null,
+          files: 0,
+          evidence: [],
+          approval: null,
+          progress: 20,
+          lanes,
+          agents: lanes.map((l) => [l.name, l.now]),
+        };
+        transcripts[key()] = (transcripts[key()] || "").replace(openPlan, planCard());
+        syncPlan();
+        paused = stopped = false;
+        if (chat()) chat().status = "run";
+        transcripts[key()] +=
+          `<div class="turn"><div class="who">Lead</div><p>${factory ? "Staffed the crew." : "Working as a single agent."}</p>${workingCard()}</div>`;
+        persist();
+        render();
+        tick(40);
+      }
+      function togglePause() {
+        if (run.stage !== "working" && run.stage !== "review") return;
+        paused = !paused;
+        syncWorkCard();
+        persist();
+        toast(paused ? "Paused" : "Resumed");
+        render();
+      }
+      async function tick(pct) {
+        while (paused && !stopped) await wait(160);
+        if (stopped || (run.stage !== "working" && run.stage !== "review")) return;
+        run.progress = pct;
+        const bar = $("bar");
+        const pctEl = $("pct");
+        if (bar) bar.style.width = pct + "%";
+        if (pctEl) pctEl.textContent = pct + "%";
+        const label =
+          pct < 60 ? "Writing billing helpers" : pct < 80 ? "Running tests" : "Reviewing the diff";
+        run.lanes.forEach((lane, i) => {
+          if (lane.name.startsWith("Reviewer"))
+            lane.now = pct < 70 ? "Waiting for code" : pct < 100 ? "Reading the diff" : "Approved";
+          else lane.now = pct < 100 ? label : "Done";
+          run.agents[i] = [lane.name, lane.now];
+        });
+        syncWorkCard();
+        syncPlan();
+        persist();
+        if (tab === "chat") renderChat();
+        else {
+          renderStagebar();
+          renderPanel();
+          renderChrome();
+        }
+        if (pct < 100) setTimeout(() => tick(Math.min(100, pct + 20)), 420);
+        else finishBuild();
+      }
+      function wait(ms) {
+        return new Promise((r) => setTimeout(r, ms));
+      }
+      function finishBuild() {
+        if (stopped) return;
+        run.stage = "review";
+        run.files = 6;
+        tasks.forEach((t) => {
+          if (
+            t.owner === "Builder" ||
+            (!factory && t.title !== "Open pull request" && t.owner === "Lead")
+          )
+            t.status = "done";
+        });
+        const review = tasks.find((t) => t.owner === "Reviewer");
+        if (review) review.status = "doing";
+        syncPlan();
+        persist();
+        render();
+        setTimeout(finishReview, 700);
+      }
+      function finishReview() {
+        if (stopped) return;
+        if (factory) {
+          transcripts[key()] +=
+            `<div class="turn"><div class="who">Reviewer</div><p>One blocking issue: amount was in pounds, v2 expects pence. Sending it back.</p></div>`;
+          persist();
+          render();
+          setTimeout(finishFix, 700);
+        } else {
+          completeResult();
+        }
+      }
+      function finishFix() {
+        if (stopped) return;
+        transcripts[key()] +=
+          `<div class="turn"><div class="who">Lead</div><p>Builder 1 converted amounts with toPence(). Reviewer re-checked and approved.</p></div>`;
+        completeResult();
+      }
+      function completeResult() {
+        tasks.forEach((t) => {
+          if (t.owner !== "Lead") t.status = "done";
+        });
+        run.stage = "result";
+        run.progress = 100;
+        run.files = 6;
+        run.evidence = [
+          "212 tests passed",
+          "Typecheck clean",
+          factory ? "Reviewer approved after 1 fix" : "Checks passed",
+        ];
+        run.approval = "Open pull request";
+        run.agents = [["Lead", "Waiting on you"]];
+        if (chat()) chat().status = "wait";
+        run.lanes.forEach((lane) => {
+          lane.now = lane.name.startsWith("Reviewer") ? "Approved" : "Done";
+        });
+        syncWorkCard();
+        syncPlan();
+        transcripts[key()] += resultCard("Ready for you. 6 files changed, +62 −29.");
+        persist();
+        render();
+      }
+      function stopRun() {
+        stopped = true;
+        paused = false;
+        run.stage = "idle";
+        run.agents = [];
+        if (chat()) chat().status = "";
+        transcripts[key()] +=
+          `<div class="turn"><div class="who">Lead</div><p>Stopped. Checkpoint saved, nothing was pushed.</p></div>`;
+        persist();
+        render();
+      }
+      function acceptResult() {
+        if (run.stage !== "result") return;
+        run.stage = "done";
+        run.approval = null;
+        tasks.forEach((t) => (t.status = "done"));
+        if (chat()) chat().status = "ok";
+        syncPlan();
+        transcripts[key()] = (transcripts[key()] || "").replace(
+          /<div class="stage-card result"[\s\S]*?<!--\/resultCard-->/,
+          "",
+        );
+        transcripts[key()] +=
+          `<div class="turn"><div class="who">Lead</div><p>Pull request opened.</p>
+    <p class="recall">Saved a lesson to ${stream()?.name || company().name} memory: convert amounts with toPence().</p></div>`;
+        if (stream() && !stream().memory.includes("Convert amounts with toPence()"))
+          stream().memory.push("Convert amounts with toPence()");
+        persist();
+        toast("Pull request opened");
+        render();
+      }
+      function addAutomation() {
+        const name = prompt("What should run?", "Summarise open PRs");
+        if (!name) return;
+        automations.push({ name, company: company().name, when: "Every day at 09:00", on: true });
+        renderAutomations();
+      }
+      function escapeHtml(value) {
+        return value.replace(
+          /[&<>"']/g,
+          (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch],
+        );
+      }
+
+      function commands() {
+        return [
+          ["New chat", () => newChat()],
+          ["Home", () => go("home")],
+          ["Automations", () => go("automations")],
+          ["Settings", () => go("settings")],
+          [factory ? "Switch to single agent" : "Switch to factory", () => toggleMode()],
+          ...companies.flatMap((c) =>
+            c.streams.flatMap((s) =>
+              s.chats.map((ch) => [ch.title, () => openChat(c.id, s.id, ch.id)]),
+            ),
+          ),
+        ];
+      }
+      let paletteIndex = 0;
+      let paletteItems = [];
+      function openPalette() {
+        $("palette").classList.add("on");
+        $("paletteInput").value = "";
+        renderPalette();
+        $("paletteInput").focus();
+      }
+      function closePalette() {
+        $("palette").classList.remove("on");
+      }
+      function renderPalette() {
+        const q = $("paletteInput").value.toLowerCase();
+        paletteItems = commands().filter((c) => c[0].toLowerCase().includes(q));
+        paletteIndex = 0;
+        drawPalette();
+      }
+      function drawPalette() {
+        $("paletteList").innerHTML = paletteItems
+          .map(
+            (c, i) =>
+              `<button class="row ${i === paletteIndex ? "on" : ""}" onclick="paletteItems[${i}][1]();closePalette()">${c[0]}</button>`,
+          )
+          .join("");
+      }
+      function paletteKey(e) {
+        if (e.key === "ArrowDown") {
+          paletteIndex = Math.min(paletteIndex + 1, paletteItems.length - 1);
+          drawPalette();
+        }
+        if (e.key === "ArrowUp") {
+          paletteIndex = Math.max(paletteIndex - 1, 0);
+          drawPalette();
+        }
+        if (e.key === "Enter" && paletteItems[paletteIndex]) {
+          paletteItems[paletteIndex][1]();
+          closePalette();
+        }
+        if (e.key === "Escape") closePalette();
+      }
+      addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key === "k") {
+          e.preventDefault();
+          openPalette();
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key === "n") {
+          e.preventDefault();
+          newChat();
+        }
+        if ((e.metaKey || e.ctrlKey) && e.key === "\\") {
+          e.preventDefault();
+          toggleSidebar();
+        }
+        if (e.key === "Escape") closePalette();
+        if (
+          !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) &&
+          run.stage === "question"
+        ) {
+          const choices = [...document.querySelectorAll(".choice")];
+          const i = Number(e.key) - 1;
+          if (choices[i]) choices[i].click();
+        }
+      });
+
+      render();
+    </script>
+  </body>
+</html>
