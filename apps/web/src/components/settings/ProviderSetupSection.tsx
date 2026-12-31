@@ -63,8 +63,8 @@ export function ProviderSetupSection(props: ProviderSetupSectionProps) {
     >
       <SettingsRow
         className="@max-lg/setup:[&>div:first-child]:flex @max-lg/setup:[&>div:first-child]:items-stretch @max-lg/setup:[&>div:first-child]:gap-3"
-        title={gt`Environment`}
-        description={gt`Device that runs this provider.`}
+        title={gt`Computer`}
+        description={gt`The computer that runs this agent.`}
         control={
           <div className="flex min-w-0 flex-col gap-2 sm:items-end">
             <span
@@ -207,9 +207,9 @@ function ProviderSetupActions({
         {pendingLabel ? `${pendingLabel}.` : null}
       </p>
       <SettingsRow
-        title={gt`Runtime`}
+        title={gt`Installation`}
         className="@max-lg/setup:[&>div:first-child]:flex @max-lg/setup:[&>div:first-child]:items-stretch @max-lg/setup:[&>div:first-child]:gap-3"
-        description={gt`Install and manage ${{ name }}.`}
+        description={gt`Install and manage ${{ name }} on this computer.`}
         status={
           <div className="space-y-2">
             {usesCustomBinary ? (

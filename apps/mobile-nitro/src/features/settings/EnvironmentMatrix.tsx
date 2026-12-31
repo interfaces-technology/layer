@@ -54,6 +54,8 @@ export function EnvironmentMatrix<Row extends MatrixRow>(props: {
   readonly renderIcon: (row: Row) => ReactNode;
   readonly note: (row: Row) => MatrixNote | null;
   readonly onOpen: (row: Row) => void;
+  /** One everyday action, drawn on the row. The row still opens its page. */
+  readonly action?: (row: Row) => string | null;
   readonly title?: string;
   /** False for a list right under another one with the same columns. */
   readonly labelledColumns?: boolean;
@@ -91,6 +93,7 @@ export function EnvironmentMatrix<Row extends MatrixRow>(props: {
             );
           }
           const count = matrixCount(row, environments);
+          const action = props.action?.(row) ?? null;
           return (
             <MatrixListRow
               key={row.key}
@@ -98,7 +101,8 @@ export function EnvironmentMatrix<Row extends MatrixRow>(props: {
               title={row.name}
               note={props.note(row)}
               oneLine
-              {...(count === undefined ? {} : { value: m(count) })}
+              {...(action === null ? {} : { action })}
+              {...(count === undefined || action !== null ? {} : { value: m(count) })}
               chevron
               onPress={() => props.onOpen(row)}
             />

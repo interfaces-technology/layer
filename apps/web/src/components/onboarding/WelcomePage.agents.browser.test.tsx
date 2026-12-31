@@ -334,7 +334,7 @@ it("starts with three closed rows, then installs every agent at once and opens t
   ]);
   await using _screen = await mountWelcome();
 
-  expect(pageText()).toContain("Set up your agents. Install, sign in, paste a code.");
+  expect(pageText()).toContain("Connect an agent to start. One button sets it up.");
   const names = [...document.querySelectorAll("span.font-medium")].map((node) => node.textContent);
   expect(names.slice(0, 3)).toEqual(["Claude Code", "Codex", "Antigravity"]);
   // Projects wait for an agent.
@@ -345,6 +345,8 @@ it("starts with three closed rows, then installs every agent at once and opens t
   await click("Set up all");
   await vi.waitFor(() => expect(state.startProviderInstall).toHaveBeenCalledTimes(3));
   expect(pageText()).toContain("Install Claude Code");
+  expect(pageText()).not.toContain("Step 1 of 2");
+  await click("Details");
   expect(pageText()).toContain("Step 1 of 2");
   await act(async () => {
     setInstall(
@@ -374,6 +376,7 @@ it("signs in to Claude Code with a pasted code, opening claude.ai only when aske
     instanceId: "claudeAgent",
     callbackMode: "client",
   });
+  await click("Details");
   await vi.waitFor(() => expect(pageText()).toContain("Step 2 of 3"));
   expect(pageText()).toContain("Installed · 1.0.0");
   expect(pageText()).toContain("This opens claude.ai in a new tab.");
@@ -383,7 +386,7 @@ it("signs in to Claude Code with a pasted code, opening claude.ai only when aske
   await click("Open claude.ai");
   expect(state.openExternal).toHaveBeenCalledWith("https://claude.ai/oauth/authorize?code=true");
   expect(pageText()).toContain("claude.ai opened");
-  expect(pageText()).toContain("Step 3 of 3");
+  expect(pageText()).toContain("Paste the code");
   await userEvent.type(screenInput("Code from claude.ai"), "pasted-code#state");
   await click("Finish");
   expect(state.completeProviderAuth).toHaveBeenCalledWith({
@@ -482,7 +485,7 @@ it("has two steps when the sign-in page finishes the sign-in on this machine", a
   await using _screen = await mountWelcome();
 
   await click("Set up Claude Code");
-  await vi.waitFor(() => expect(pageText()).toContain("Step 2 of 2"));
+  await vi.waitFor(() => expect(pageText()).toContain("This opens claude.ai in a new tab."));
   expect(pageText()).not.toContain("Paste the code");
   await click("Open claude.ai");
   expect(pageText()).toContain("Finish signing in at claude.ai.");

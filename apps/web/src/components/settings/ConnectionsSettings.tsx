@@ -302,7 +302,7 @@ function AccessSettings() {
               if (target !== "") void navigate({ hash: "", replace: true, resetScroll: false });
             }}
           >
-            <Toggle value="environments">{gt`Environments`}</Toggle>
+            <Toggle value="environments">{gt`Computers`}</Toggle>
             <Toggle value="clients">{gt`Clients`}</Toggle>
           </ToggleGroup>
           {picker}
@@ -1840,11 +1840,11 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
       ) : null}
       <SettingsSection
         {...searchableSetting("remote-environments")}
-        title={gt`Environments`}
+        title={gt`Computers`}
         titleAction={
           roomForMap ? (
             <ToggleGroup
-              aria-label={gt`Show environments as`}
+              aria-label={gt`Show computers as`}
               value={[environmentsView]}
               onValueChange={(next) => {
                 const value = next[0];
@@ -1909,7 +1909,10 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
           />
         ) : (
           <>
-            {listedEnvironments.map((environment, index) => {
+            {(primaryEnvironment
+              ? [primaryEnvironment, ...listedEnvironments]
+              : listedEnvironments
+            ).map((environment, index) => {
               const showPinnedHeading = hasPinnedListedEnvironments && index === 0;
               const showOtherHeading =
                 hasPinnedListedEnvironments &&

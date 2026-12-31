@@ -48,10 +48,10 @@ export function AboutScreen() {
         footer={
           isAndroid
             ? m(
-                msg`${{ product: "T3 Code" }} for Android, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
+                msg`${{ product: "Layer" }} for Android. An unofficial fork based on the T3 Code source code.`,
               )
             : m(
-                msg`${{ product: "T3 Code" }} for iOS, built on NitroUI. It shares ${{ package: "@t3tools/client-runtime" }} with the other clients.`,
+                msg`${{ product: "Layer" }} for iOS. An unofficial fork based on the T3 Code source code.`,
               )
         }
       >
@@ -70,7 +70,7 @@ export function AboutScreen() {
         )}
         <GroupedRow
           icon="star.fill"
-          title={m(msg("Rate T3 Code"))}
+          title={m(msg("Rate Layer"))}
           chevron
           onPress={() => openUrl(storeReviewUrl(storePlatform))}
         />
@@ -112,7 +112,7 @@ export function AboutScreen() {
         />
       </GroupedSection>
       {presentations.size === 0 ? null : (
-        <GroupedSection title={m(msg("Environments"))}>
+        <GroupedSection title={m(msg("Computers"))}>
           {[...presentations.entries()].map(([environmentId, presentation]) => (
             <GroupedRow
               key={environmentId}
@@ -121,7 +121,9 @@ export function AboutScreen() {
               detail={
                 presentation.serverConfig === null
                   ? m(msg("Not connected"))
-                  : `T3 Code ${presentation.serverConfig.environment.serverVersion}`
+                  : m(
+                      msg`${{ product: "Layer" }} ${{ version: presentation.serverConfig.environment.serverVersion }}`,
+                    )
               }
             />
           ))}

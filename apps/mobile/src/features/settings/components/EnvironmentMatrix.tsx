@@ -47,6 +47,8 @@ export function EnvironmentMatrix<Row extends MatrixRow>(props: {
     row: Row,
   ) => { readonly tone: MatrixNote["tone"]; readonly text: string | Msg } | null;
   readonly onOpen: (row: Row) => void;
+  /** One everyday action, drawn on the row. The row still opens its page. */
+  readonly action?: (row: Row) => string | null;
   readonly title?: string;
   /** False for a list right under another one with the same columns. */
   readonly labelledColumns?: boolean;
@@ -96,6 +98,7 @@ export function EnvironmentMatrix<Row extends MatrixRow>(props: {
             }
             const note = props.note(row);
             const count = matrixCount(row, environments);
+            const action = props.action?.(row) ?? null;
             return (
               <MatrixListRow
                 key={row.key}
@@ -103,7 +106,8 @@ export function EnvironmentMatrix<Row extends MatrixRow>(props: {
                 title={row.name}
                 note={note === null ? null : { tone: note.tone, text: m(note.text) }}
                 oneLine
-                {...(count === undefined ? {} : { value: m(count) })}
+                {...(action === null ? {} : { action })}
+                {...(count === undefined || action !== null ? {} : { value: m(count) })}
                 accessibilityLabel={label}
                 chevron
                 onPress={onPress}

@@ -15,7 +15,7 @@ import {
 } from "@t3tools/contracts/server";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import * as Atom from "effect/reactivity/Atom";
-import { type M, msg, type Msg, part, plural } from "gt-i18n";
+import { type M, msg, type Msg } from "gt-i18n";
 
 import type {
   EnvironmentPresentation,
@@ -546,56 +546,6 @@ export function providerCellNote(cell: ProviderCell, resolve: M): ProviderNote |
     default:
       return enablementNote === undefined ? null : { tone: "muted", text: enablementNote };
   }
-}
-
-/**
- * The second line of a plain row: what needs you, or with one environment its status. The row's
- * trailing text already names the only environment that has it, or counts them.
- */
-export function providerRowNote(
-  row: ProviderAccountRow,
-  environments: ReadonlyArray<ProvidersEnvironment>,
-  resolve: M,
-): ProviderNote | null {
-  const online = environments.filter((environment) => environment.online);
-  if (online.length === 1) {
-    return row.cells[0] === undefined ? null : providerCellNote(row.cells[0], resolve);
-  }
-  const single = online.filter(({ environmentId }) => row.added.has(environmentId)).length === 1;
-  const states = online.map((environment) => matrixState(row, environment));
-  const failed = states.filter(({ kind }) => kind === "failed");
-  if (failed.length > 0) {
-    return {
-      tone: "danger",
-      text: resolve(
-        single
-          ? matrixStateLabel(failed[0]!)
-          : msg`${plural(
-              { count: failed.length },
-              {
-                one: part`${{ count: failed.length }} needs attention`,
-                other: part`${{ count: failed.length }} need attention`,
-              },
-            )}`,
-      ),
-    };
-  }
-  const signIn = states.filter(({ kind }) => kind === "sign-in");
-  if (signIn.length === 0) return null;
-  return {
-    tone: "warning",
-    text: resolve(
-      single
-        ? matrixStateLabel(signIn[0]!)
-        : msg`${plural(
-            { count: signIn.length },
-            {
-              one: part`${{ count: signIn.length }} needs sign-in`,
-              other: part`${{ count: signIn.length }} need sign-in`,
-            },
-          )}`,
-    ),
-  };
 }
 
 /** Says which environments this session can only look at. */

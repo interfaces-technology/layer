@@ -3,7 +3,7 @@ import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Atom from "effect/reactivity/Atom";
 import { ChevronRightIcon } from "lucide-react";
 import { msg, T, useGT, useMessages, plural, part, Var } from "gt-react";
-import { Fragment, type ReactNode, type RefObject, useRef } from "react";
+import { Fragment, type ReactNode, type RefObject, useRef, useState } from "react";
 
 import { environmentThreadShells } from "~/state/threads";
 import {
@@ -135,6 +135,7 @@ function UpdateEverythingDialogContent({
   const updating = rows.filter((row) => row.app !== null || row.providers.length > 0);
   const skipped = rows.filter((row) => row.skipped !== null);
   const hasNothingToUpdate = title === undefined && updating.length === 0;
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const hasBody =
     notes.length > 0 || updating.length > 0 || skipped.length > 0 || releaseNotes !== null;
 
@@ -149,27 +150,25 @@ function UpdateEverythingDialogContent({
                 : skipped.length > 0
                   ? gt`Nothing to update`
                   : gt`Up to date`
-              : gt`${plural(
-                  { count: updating.length },
-                  {
-                    one: part`Update ${{ count: updating.length }} machine?`,
-                    other: part`Update ${{ count: updating.length }} machines?`,
-                  },
-                )}`)}
+              : gt`Update Layer?`)}
         </AlertDialogTitle>
         {!hasNothingToUpdate ? (
           <AlertDialogDescription>
             {version === null ? null : serversOnly ? (
-              // Servers move to this app's version, which is not always the newest release.
               <T>
-                Servers to{" "}
+                Computers move to{" "}
                 <span className="font-mono text-xs">
                   <Var>{version}</Var>
                 </span>
               </T>
             ) : (
               <>
-                T3 Code <span className="font-mono text-xs">{version}</span>
+                <T>
+                  Layer{" "}
+                  <Var>
+                    <span className="font-mono text-xs">{version}</span>
+                  </Var>
+                </T>
               </>
             )}
             {version !== null && providerCount > 0 ? " · " : null}
@@ -177,8 +176,8 @@ function UpdateEverythingDialogContent({
               ? gt`${plural(
                   { count: providerCount },
                   {
-                    one: part`${{ count: providerCount }} provider update`,
-                    other: part`${{ count: providerCount }} provider updates`,
+                    one: part`${{ count: providerCount }} agent update`,
+                    other: part`${{ count: providerCount }} agent updates`,
                   },
                 )}`
               : null}
@@ -198,62 +197,72 @@ function UpdateEverythingDialogContent({
             ))}
             {/* Machine names truncate first. Provider lists wrap between names, never inside one. */}
             {updating.length > 0 ? (
-              <div
-                role="table"
-                className="grid grid-cols-[minmax(4rem,max-content)_max-content_minmax(min-content,1fr)_max-content] gap-x-4 text-sm"
-              >
-                <div
-                  role="row"
-                  className="col-span-full grid grid-cols-subgrid border-b pb-1.5 text-muted-foreground text-xs"
-                >
-                  <span role="columnheader">
-                    <T>Machine</T>
-                  </span>
-                  <span role="columnheader">T3 Code</span>
-                  <span role="columnheader">
-                    <T>Providers</T>
-                  </span>
-                  <span role="columnheader" />
-                </div>
-                {updating.map((row) => (
+              <Collapsible open={detailsOpen} onOpenChange={setDetailsOpen}>
+                <CollapsibleTrigger className="flex items-center gap-1 text-muted-foreground text-xs hover:text-foreground data-panel-open:[&_svg]:rotate-90">
+                  <ChevronRightIcon className="size-3.5 transition-transform" aria-hidden />
+                  <T>Details</T>
+                </CollapsibleTrigger>
+                <CollapsiblePanel>
                   <div
-                    key={row.environmentId ?? "this-app"}
-                    role="row"
-                    className="col-span-full grid grid-cols-subgrid border-b border-border/50 py-1.5 last:border-b-0"
+                    role="table"
+                    className="grid grid-cols-[minmax(4rem,max-content)_max-content_minmax(min-content,1fr)_max-content] gap-x-4 pt-2 text-sm"
                   >
-                    <span role="cell" className="max-w-32 min-w-0">
-                      <span className="sr-only">{row.label}</span>
-                      <MiddleTruncate value={row.label} aria-hidden />
-                    </span>
-                    <span role="cell">
-                      {row.app !== null ? m(APP_LABELS[row.app]) : null}
-                      {row.app === null && row.skipped !== null ? (
-                        <span className="text-muted-foreground">
-                          <T>Skipped</T>
+                    <div
+                      role="row"
+                      className="col-span-full grid grid-cols-subgrid border-b pb-1.5 text-muted-foreground text-xs"
+                    >
+                      <span role="columnheader">
+                        <T>Computer</T>
+                      </span>
+                      <span role="columnheader">
+                        <T>Layer</T>
+                      </span>
+                      <span role="columnheader">
+                        <T>Agents</T>
+                      </span>
+                      <span role="columnheader" />
+                    </div>
+                    {updating.map((row) => (
+                      <div
+                        key={row.environmentId ?? "this-app"}
+                        role="row"
+                        className="col-span-full grid grid-cols-subgrid border-b border-border/50 py-1.5 last:border-b-0"
+                      >
+                        <span role="cell" className="max-w-32 min-w-0">
+                          <span className="sr-only">{row.label}</span>
+                          <MiddleTruncate value={row.label} aria-hidden />
                         </span>
-                      ) : null}
-                      {row.app === "this-app" ? (
-                        <span className="block text-muted-foreground text-xs">
-                          <T>restarts last</T>
+                        <span role="cell">
+                          {row.app !== null ? m(APP_LABELS[row.app]) : null}
+                          {row.app === null && row.skipped !== null ? (
+                            <span className="text-muted-foreground">
+                              <T>Skipped</T>
+                            </span>
+                          ) : null}
+                          {row.app === "this-app" ? (
+                            <span className="block text-muted-foreground text-xs">
+                              <T>restarts last</T>
+                            </span>
+                          ) : null}
                         </span>
-                      ) : null}
-                    </span>
-                    <span role="cell">
-                      {row.providers.map((provider, index) => (
-                        <Fragment key={provider}>
-                          <span className="whitespace-nowrap">{provider}</span>
-                          {index < row.providers.length - 1 ? ", " : null}
-                        </Fragment>
-                      ))}
-                    </span>
-                    <span role="cell" className="text-right">
-                      {row.environmentId !== null && restarting.has(row.environmentId) ? (
-                        <RunningThreads environmentId={row.environmentId} />
-                      ) : null}
-                    </span>
+                        <span role="cell">
+                          {row.providers.map((provider, index) => (
+                            <Fragment key={provider}>
+                              <span className="whitespace-nowrap">{provider}</span>
+                              {index < row.providers.length - 1 ? ", " : null}
+                            </Fragment>
+                          ))}
+                        </span>
+                        <span role="cell" className="text-right">
+                          {row.environmentId !== null && restarting.has(row.environmentId) ? (
+                            <RunningThreads environmentId={row.environmentId} />
+                          ) : null}
+                        </span>
+                      </div>
+                    ))}
                   </div>
-                ))}
-              </div>
+                </CollapsiblePanel>
+              </Collapsible>
             ) : null}
             {skipped.length > 0 ? (
               <Collapsible>

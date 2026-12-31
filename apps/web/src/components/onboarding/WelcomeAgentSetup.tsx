@@ -44,6 +44,7 @@ import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { ProviderAuthCredentialsForm } from "../settings/ProviderAuthenticationSection";
 import { readProviderAuthCallbackMode } from "../settings/providerSignInRouting";
 import { Button, InlineButton } from "../ui/button";
+import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
 import { Input } from "../ui/input";
 
 type ComputerSettings = Pick<ServerSettings, "providerInstances" | "projectSettingsOverrides">;
@@ -589,8 +590,10 @@ export function SetupAgentRow({
         gt`Checking…`
       ) : waiting ? (
         installedLine
+      ) : provider.installed ? (
+        gt`Needs sign-in`
       ) : (
-        gt`Not set up`
+        gt`Not connected`
       );
     const trailing =
       state === "ready" ? (
@@ -673,6 +676,7 @@ function OpenAgentSetup({
   const instanceId = provider.instanceId;
   const name = agentName(provider);
   const [marks, setMarks] = useState<AgentSetupMarks>(NO_SETUP_MARKS);
+  const [detailsOpen, setDetailsOpen] = useState(false);
   const { steps, current } = agentSetupSteps({
     phase,
     auth,
@@ -680,30 +684,20 @@ function OpenAgentSetup({
     canAuthenticate: provider.setup?.canAuthenticate === true,
   });
   const shown = Math.min(current, steps.length - 1);
+  const currentStep = steps[shown];
+  const statusLine =
+    phase === "install" || phase === "terminalInstall"
+      ? isInstallRunning(install)
+        ? gt`Installing…`
+        : gt`Setting up ${{ agent: name }}…`
+      : phase === "signIn" || phase === "terminalSignIn"
+        ? gt`Sign in to finish.`
+        : gt`Setting up ${{ agent: name }}…`;
   return (
     <div>
       <AgentRowLayout
         provider={provider}
-        detail={
-          <span className="inline-flex items-center gap-2">
-            {gt`Step ${{ step: shown + 1 }} of ${{ total: steps.length }}`}
-            <span className="inline-flex gap-0.5" aria-hidden>
-              {steps.map((step, index) => (
-                <span
-                  key={step.kind}
-                  className={cn(
-                    "h-0.5 w-4 rounded-full",
-                    index < current
-                      ? "bg-success"
-                      : index === current
-                        ? "bg-foreground"
-                        : "bg-border",
-                  )}
-                />
-              ))}
-            </span>
-          </span>
-        }
+        detail={statusLine}
         trailing={
           <Button
             size="xs"
@@ -715,33 +709,66 @@ function OpenAgentSetup({
           </Button>
         }
       />
-      <ol className="mb-3 ml-8 grid gap-3 pt-1">
-        {steps.map((step, index) => (
-          <StepItem
-            key={step.kind}
-            number={index + 1}
-            status={index < current ? "done" : index === current ? "current" : "todo"}
-          >
-            <StepBody
-              step={step}
-              status={index < current ? "done" : index === current ? "current" : "todo"}
-              environmentId={environmentId}
-              provider={provider}
-              install={install}
-              auth={auth}
-              authError={authError}
-              onRetryAuth={onRetryAuth}
-              marks={marks}
-              onMark={(mark) => setMarks((currentMarks) => ({ ...currentMarks, [mark]: true }))}
-              canSetUp={canSetUp}
-              terminalAvailable={terminalAvailable}
-              platform={platform}
-              setup={setup}
-              onOpenTerminal={onOpenTerminal}
-            />
-          </StepItem>
-        ))}
-      </ol>
+      {detailsOpen || currentStep === undefined ? null : (
+        <div className="mb-3 ml-8 pt-1">
+          <StepBody
+            step={currentStep}
+            status="current"
+            environmentId={environmentId}
+            provider={provider}
+            install={install}
+            auth={auth}
+            authError={authError}
+            onRetryAuth={onRetryAuth}
+            marks={marks}
+            onMark={(mark) => setMarks((currentMarks) => ({ ...currentMarks, [mark]: true }))}
+            canSetUp={canSetUp}
+            terminalAvailable={terminalAvailable}
+            platform={platform}
+            setup={setup}
+            onOpenTerminal={onOpenTerminal}
+            showTechnical={false}
+          />
+        </div>
+      )}
+      <Collapsible open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <CollapsibleTrigger render={<Button size="xs" variant="ghost" />} className="mb-2 ml-8">
+          {detailsOpen ? gt`Hide details` : gt`Details`}
+        </CollapsibleTrigger>
+        <CollapsiblePanel>
+          <p className="mb-2 ml-8 text-xs text-muted-foreground">
+            {gt`Step ${{ step: shown + 1 }} of ${{ total: steps.length }}`}
+          </p>
+          <ol className="mb-3 ml-8 grid gap-3 pt-1">
+            {steps.map((step, index) => (
+              <StepItem
+                key={step.kind}
+                number={index + 1}
+                status={index < current ? "done" : index === current ? "current" : "todo"}
+              >
+                <StepBody
+                  step={step}
+                  status={index < current ? "done" : index === current ? "current" : "todo"}
+                  environmentId={environmentId}
+                  provider={provider}
+                  install={install}
+                  auth={auth}
+                  authError={authError}
+                  onRetryAuth={onRetryAuth}
+                  marks={marks}
+                  onMark={(mark) => setMarks((currentMarks) => ({ ...currentMarks, [mark]: true }))}
+                  canSetUp={canSetUp}
+                  terminalAvailable={terminalAvailable}
+                  platform={platform}
+                  setup={setup}
+                  onOpenTerminal={onOpenTerminal}
+                  showTechnical
+                />
+              </StepItem>
+            ))}
+          </ol>
+        </CollapsiblePanel>
+      </Collapsible>
     </div>
   );
 }
@@ -811,6 +838,7 @@ function StepBody({
   platform,
   setup,
   onOpenTerminal,
+  showTechnical = true,
 }: {
   readonly step: AgentSetupStep;
   readonly status: StepStatus;
@@ -828,6 +856,7 @@ function StepBody({
   readonly platform: Platform;
   readonly setup: WelcomeSetup;
   readonly onOpenTerminal: () => void;
+  readonly showTechnical?: boolean;
 }) {
   const m = useMessages();
   const gt = useGT();
@@ -985,13 +1014,13 @@ function StepBody({
                 {failed ? gt`Retry` : gt({ context: "verb, installs an agent CLI" })`Install`}
               </Button>
             ) : null}
-            {command !== null ? (
+            {showTechnical && command !== null ? (
               <InlineButton tone="muted" onClick={() => setShowCommand((shownNow) => !shownNow)}>
                 {showCommand ? gt`Hide command` : gt`Show command`}
               </InlineButton>
             ) : null}
           </StepActions>
-          {showCommand && command !== null ? (
+          {showTechnical && showCommand && command !== null ? (
             <div className="mt-2">
               <CommandBlock command={command} />
             </div>

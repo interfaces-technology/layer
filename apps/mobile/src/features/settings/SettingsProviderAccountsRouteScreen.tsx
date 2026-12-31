@@ -3,9 +3,9 @@ import { useMessages, T, useGT } from "gt-react-native";
 import {
   type ProviderAccountRow,
   providerCellKey,
-  providerRowNote,
   providersReadOnlyNote,
 } from "@t3tools/client-runtime/providers-matrix";
+import { simpleProviderAccountNote } from "@t3tools/client-runtime/simple-agent-status";
 import { useNavigation } from "@react-navigation/native";
 import { useState } from "react";
 import { View } from "react-native";
@@ -49,7 +49,7 @@ export function SettingsProviderAccountsRouteScreen() {
     }
   };
   return (
-    <SettingsScreen title={gt`Providers`} menus={[environmentMenu]}>
+    <SettingsScreen title={gt`Agents`} menus={[environmentMenu]}>
       <ScreenScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="automatic"
@@ -72,21 +72,20 @@ export function SettingsProviderAccountsRouteScreen() {
             rows={rows}
             environments={online}
             renderIcon={(row) => <ProviderAccountIcon row={row} />}
-            note={(row) => providerRowNote(row, online, m)}
+            note={(row) => simpleProviderAccountNote(row.cells, m)}
+            action={(row) => simpleProviderAccountNote(row.cells, m)?.actionLabel ?? null}
             onOpen={open}
             {...(readOnly === undefined ? {} : { footer: m(readOnly) })}
           >
             {rows.length > 0 ? null : (
               <Text textRole="body" className="px-4 py-3 text-foreground-muted">
-                {online.some(({ config }) => config === null)
-                  ? gt`Loading…`
-                  : gt`No providers configured.`}
+                {online.some(({ config }) => config === null) ? gt`Loading…` : gt`No agents yet.`}
               </Text>
             )}
             {canAdd ? (
               <SettingsActionRow
                 icon="plus"
-                label={gt({ context: "verb, adds a provider" })`Add provider`}
+                label={gt({ context: "verb, adds an agent" })`Add agent`}
                 onPress={() => setAdding(true)}
               />
             ) : null}

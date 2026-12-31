@@ -431,9 +431,9 @@ function WelcomeHeadline({
         ]
       : [
           label === null
-            ? gt`Set up your agents.`
-            : gt`Set up your agents on ${{ computer: label }}.`,
-          gt`Install, sign in, paste a code.`,
+            ? gt`Connect an agent to start.`
+            : gt`Connect an agent on ${{ computer: label }} to start.`,
+          gt`One button sets it up.`,
         ];
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -454,8 +454,8 @@ function TelemetryNotice({ environmentId }: { readonly environmentId: Environmen
     <p className="mt-auto pt-12 text-2xs leading-relaxed text-muted-foreground/70">
       {telemetryOff === undefined ? (
         <T>
-          T3 Code collects pseudonymous product usage data to improve the app. To change the level
-          or turn it off, open Settings. For details, see the{" "}
+          Layer collects pseudonymous product usage data to improve the app. To change the level or
+          turn it off, open Settings. For details, see the{" "}
           <a
             className="underline decoration-current/40 underline-offset-2 hover:text-muted-foreground"
             href={PRIVACY_POLICY_URL}

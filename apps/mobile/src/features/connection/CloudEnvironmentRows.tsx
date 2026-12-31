@@ -13,7 +13,9 @@ import type {
   EnvironmentMachineKind,
   ExecutionEnvironmentDescriptor,
 } from "@t3tools/contracts/environment";
+import { simpleComputerPresentation } from "@t3tools/client-runtime/simple-agent-status";
 import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
+import { environmentStatusText } from "./environmentStatusText";
 import { useAtomValue } from "@effect/atom-react";
 import { useState } from "react";
 import { Pressable, type TextLayoutEvent, View } from "react-native";
@@ -30,8 +32,6 @@ import { environmentPresentations } from "../../state/presentation";
 import { availableCloudEnvironmentPresentation } from "../cloud/cloudEnvironmentPresentation";
 import { hasCloudPublicConfig } from "../cloud/publicConfig";
 import { ConnectionStatusDot } from "./ConnectionStatusDot";
-import { useConnectionDiagnosis } from "./ConnectionDiagnosisDetails";
-import { environmentStatusText } from "./environmentStatusText";
 import { type RelayEnvironmentView, useConnectionController } from "./useConnectionController";
 
 interface CloudEnvironmentRowsProps {
@@ -191,6 +191,7 @@ function ConnectedCloudEnvironmentRow(props: {
   readonly onToggleError: () => void;
 }) {
   const gt = useGT();
+  const m = useMessages();
   const serverConfig = useAtomValue(
     serverEnvironment.configValueAtom(props.environment.environmentId),
   );
@@ -200,7 +201,6 @@ function ConnectedCloudEnvironmentRow(props: {
   );
   const canRetry = presentation !== null && hasSavedBearerRoute(presentation.entry);
   const enabled = props.environment.isEnabled && !unsupported;
-  const { diagnosis } = useConnectionDiagnosis(props.environment.environmentId, presentation);
   const [lastDescriptor, setLastDescriptor] = useState(props.descriptor);
   if (props.descriptor !== undefined && props.descriptor !== lastDescriptor) {
     setLastDescriptor(props.descriptor);
@@ -230,10 +230,17 @@ function ConnectedCloudEnvironmentRow(props: {
       onToggleError={props.onToggleError}
       disabled={unsupported && !canRetry}
       {...(enabled || unsupported
-        ? diagnosis
-          ? { statusText: diagnosis.headline }
-          : {}
-        : { statusText: gt({ context: "environment is switched off" })`Off` })}
+        ? {
+            statusText: simpleComputerPresentation(
+              {
+                enabled,
+                phase: props.environment.connectionState,
+                updateAvailable: presentation?.entry.serverUpdateRequired === true,
+              },
+              m,
+            ).label,
+          }
+        : { statusText: gt({ context: "computer is switched off" })`Off` })}
       value={enabled}
     />
   );
@@ -334,7 +341,9 @@ function CloudEnvironmentRowShell(props: {
     ? `${statusText} ${gt`Trace ID:`} ${errorTraceId}`
     : statusText;
   const errorLineCount =
-    errorMeasurement?.text === measuredErrorText ? errorMeasurement.lineCount : 0;
+    errorMeasurement !== null && errorMeasurement.text === measuredErrorText
+      ? errorMeasurement.lineCount
+      : 0;
   const errorCanExpand = props.connectionError !== null && errorLineCount > 1;
   const isErrorExpanded = errorCanExpand && props.errorExpanded;
   const StatusContainer = errorCanExpand ? Pressable : View;
@@ -345,7 +354,8 @@ function CloudEnvironmentRowShell(props: {
     }
     const nextLineCount = event.nativeEvent.lines.length;
     setErrorMeasurement((currentMeasurement) =>
-      currentMeasurement?.text === measuredErrorText &&
+      currentMeasurement !== null &&
+      currentMeasurement.text === measuredErrorText &&
       currentMeasurement.lineCount === nextLineCount
         ? currentMeasurement
         : { text: measuredErrorText, lineCount: nextLineCount },

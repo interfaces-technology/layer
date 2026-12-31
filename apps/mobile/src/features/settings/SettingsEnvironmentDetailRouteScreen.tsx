@@ -328,7 +328,7 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
                       <Text className="text-sm text-foreground-muted">
                         {capabilities?.serverSelfUpdate === "desktop-managed"
                           ? gt`Update the desktop app on this machine.`
-                          : gt`Update and restart ${{ product: "T3 Code" }} on this machine.`}
+                          : gt`Update and restart ${{ product: "Layer" }} on this machine.`}
                       </Text>
                     ) : null}
                   </View>
@@ -361,17 +361,17 @@ function EnvironmentDetail({ environmentId }: { readonly environmentId: Environm
                   supportsEnvironmentUpdate(config.environment.capabilities) ? (
                     <SettingsActionRow
                       icon="arrow.up.circle"
-                      label={gt`Update to ${{ version: checkedRelease.targetVersion }}`}
+                      label={gt`Update`}
                       disabled={disabled}
                       loading={pending === "server" || running}
                       onPress={requestServerUpdate}
                     />
                   ) : null}
                 </SettingsSection>
-                <SettingsSection title={gt`Providers`}>
+                <SettingsSection title={gt`Agents`}>
                   <SettingsActionRow
                     icon="arrow.clockwise"
-                    label={gt`Refresh providers`}
+                    label={gt`Refresh agents`}
                     disabled={busy || !canRead}
                     loading={pending === "refresh"}
                     onPress={() => {

@@ -15,9 +15,9 @@ import { newProviderEnvironments, newProviderOptions } from "@t3tools/client-run
 import {
   type ProviderAccountRow,
   providerCellKey,
-  providerRowNote,
   providersReadOnlyNote,
 } from "@t3tools/client-runtime/providers-matrix";
+import { simpleProviderAccountNote } from "@t3tools/client-runtime/simple-agent-status";
 import {
   isAtomCommandInterrupted,
   runAtomCommand,
@@ -99,7 +99,7 @@ export function ProvidersScreen() {
     <>
       <NavigationBar
         itemStyle="standard"
-        title={{ text: m(msg("Providers")) }}
+        title={{ text: m(msg("Agents")) }}
         {...(environmentMenu.filters === null ? {} : { filters: environmentMenu.filters })}
       />
       <SettingsPage lazy>
@@ -117,7 +117,8 @@ export function ProvidersScreen() {
             rows={rows}
             environments={online}
             renderIcon={(row) => <ProviderAccountIcon row={row} />}
-            note={(row) => providerRowNote(row, online, m)}
+            note={(row) => simpleProviderAccountNote(row.cells, m)}
+            action={(row) => simpleProviderAccountNote(row.cells, m)?.actionLabel ?? null}
             onOpen={open}
             {...(readOnly === undefined ? {} : { footer: m(readOnly) })}
           >
@@ -128,7 +129,7 @@ export function ProvidersScreen() {
                 title={
                   online.some(({ config }) => config === null)
                     ? m(msg("Loading…"))
-                    : m(msg("No providers configured."))
+                    : m(msg("No agents yet."))
                 }
               />
             )}
@@ -136,7 +137,7 @@ export function ProvidersScreen() {
               <ActionRow
                 key="add"
                 icon="plus"
-                title={m(msg({ context: "verb, adds a provider" })`Add provider`)}
+                title={m(msg({ context: "verb, adds an agent" })`Add agent`)}
                 onPress={() => {
                   startAddProvider(environments, openAdded, (pages) => {
                     for (const page of pages) navigation.push(...page);

@@ -464,7 +464,7 @@ describe("EnvironmentProviderSettings instance removal", () => {
     );
 
     await using _screen = await render(panel());
-    await userEvent.click(page.getByRole("button", { name: /Refresh provider status/ }));
+    await userEvent.click(page.getByRole("button", { name: /Refresh agents/ }));
     expect(state.refresh).toHaveBeenCalledTimes(1);
 
     // A concurrent provider push advances checkedAt before the refresh RPC resolves.

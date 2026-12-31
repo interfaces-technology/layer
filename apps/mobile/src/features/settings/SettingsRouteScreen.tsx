@@ -133,8 +133,8 @@ function ConfiguredSettingsRouteScreen() {
           disabled: !isLoaded,
           onPress: openAccount,
         },
-        environmentsRow(gt`Environments`, Object.keys(savedConnectionsById).length),
-        accessRow(gt`Sharing & access`, Object.keys(savedConnectionsById).length),
+        environmentsRow(gt`Computers`, Object.keys(savedConnectionsById).length),
+        accessRow(gt`Sharing`, Object.keys(savedConnectionsById).length),
         {
           id: "SettingsNotifications",
           icon: "bell.badge",
@@ -152,8 +152,8 @@ function LocalSettingsRouteScreen() {
   return (
     <SettingsList
       connections={[
-        environmentsRow(gt`Environments`, Object.keys(savedConnectionsById).length),
-        accessRow(gt`Sharing & access`, Object.keys(savedConnectionsById).length),
+        environmentsRow(gt`Computers`, Object.keys(savedConnectionsById).length),
+        accessRow(gt`Sharing`, Object.keys(savedConnectionsById).length),
       ]}
     />
   );
@@ -270,41 +270,33 @@ function useSettingsIndexSections(): SettingsListSection[] {
       rows: [
         page("SettingsOrganization", "gearshape", gt`General`),
         page("SettingsAppearance", "paintbrush", gt`Appearance`),
-        page("SettingsThreadRows", "text.alignleft", gt`Thread rows`),
         page("SettingsFollowUp", "bubble.left.and.bubble.right", gt`Chat`),
-        page("SettingsNavigation", "line.3.horizontal", gt`Navigation tabs`),
-        page("SettingsKeyboard", "keyboard", gt`Keyboard`),
-        page("SettingsVoice", "mic", gt`Voice`),
-      ],
-    },
-    {
-      title: gt`Agents`,
-      rows: [
-        serverPage("SettingsProviderAccounts", "person.crop.circle", gt`Providers`),
-        serverPage("SettingsThreads", "text.bubble", gt`Threads`),
-        page("SettingsScheduledTasks", "clock", gt`Scheduled tasks`),
-        serverPage("SettingsTools", "wrench.and.screwdriver", gt`Tools`),
-      ],
-    },
-    {
-      title: gt`Code`,
-      rows: [
+        serverPage("SettingsProviderAccounts", "person.crop.circle", gt`Agents`),
         page(
           "SettingsProjectOverview",
           "folder",
           gt`Projects`,
           selectedProjectKey !== null ? { value: projectLabel } : undefined,
         ),
+        page("SettingsAbout", "info.circle", gt`About`),
+      ],
+    },
+    {
+      title: gt`Advanced`,
+      rows: [
+        page("SettingsThreadRows", "text.alignleft", gt`Thread rows`),
+        page("SettingsNavigation", "line.3.horizontal", gt`Navigation tabs`),
+        page("SettingsKeyboard", "keyboard", gt`Keyboard`),
+        page("SettingsVoice", "mic", gt`Voice`),
+        serverPage("SettingsThreads", "text.bubble", gt`Threads`),
+        page("SettingsScheduledTasks", "clock", gt`Scheduled tasks`),
+        serverPage("SettingsTools", "wrench.and.screwdriver", gt`Tools`),
         serverPage(
           "SettingsEnvironmentSourceControl",
           "arrow.triangle.branch",
           gt`Source control & issues`,
         ),
         serverPage("SettingsWorktrees", "square.on.square", gt`Worktrees`),
-      ],
-    },
-    {
-      rows: [
         {
           ...serverPage("SettingsEnvironmentMaintenance", "arrow.clockwise", gt`Maintenance`),
           terms:
@@ -316,7 +308,6 @@ function useSettingsIndexSections(): SettingsListSection[] {
               : [],
         },
         page("SettingsLabs", "flask", gt`Labs`),
-        page("SettingsAbout", "info.circle", gt`About`),
         page("SettingsArchive", "archivebox", gt`Archive`),
       ],
     },
