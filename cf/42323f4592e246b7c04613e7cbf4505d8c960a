@@ -1,0 +1,21 @@
+design/layer_prototype/index.html
+  s_571dd6bf12cd57::t_747a96a12fdf65 1-1326
+design/layer_prototype/index.original.html
+  s_571dd6bf12cd57::t_52a36aa35a8f85 1-603
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "cf42323f4592e246b7c04613e7cbf4505d8c960a",
+  "prompts": {},
+  "sessions": {
+    "s_571dd6bf12cd57": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "9ec5727b-2539-46d3-89d1-d89ab997b8c6",
+        "model": "headless"
+      },
+      "human_author": "Hamza Shaebi <hamza@justinterfaces.tech>"
+    }
+  }
+}
