@@ -1,0 +1,23 @@
+design/layer_prototype/index.html
+  s_571dd6bf12cd57::t_c4b8484b08ef22 1-2393
+design/layer_prototype/index.original.html
+  s_571dd6bf12cd57::t_583306b55cb351 1-3616
+pnpm-lock.yaml
+  s_571dd6bf12cd57::t_a58d0e264213b8 9-11,106-110,166-184
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "55178aa956798dc42886a3ef6c492e072f59fd7d",
+  "prompts": {},
+  "sessions": {
+    "s_571dd6bf12cd57": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "9ec5727b-2539-46d3-89d1-d89ab997b8c6",
+        "model": "headless"
+      },
+      "human_author": "Hamza Shaebi <hamza@justinterfaces.tech>"
+    }
+  }
+}
