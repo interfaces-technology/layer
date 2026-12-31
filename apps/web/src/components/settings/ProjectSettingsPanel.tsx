@@ -44,6 +44,7 @@ import { ProjectActionsSettings } from "./ProjectActionsSettings";
 import { ProjectDefaultsSettings } from "./ProjectDefaultsSettings";
 import { ProjectRepositoriesSettings } from "./ProjectRepositoriesSettings";
 import { ProjectWorktreeLayoutSettings } from "./ProjectWorktreeLayoutSettings";
+import { ProjectFactorySettings } from "./ProjectFactorySettings";
 import {
   defaultProjectIcon,
   hasDefaultProjectIcon,
@@ -615,6 +616,11 @@ function ProjectDetail({
             </>
           ) : null}
         </SettingsSection>
+        <ProjectFactorySettings
+          environmentId={filePickerProject.environmentId}
+          projectId={filePickerProject.id}
+          canEdit={canEditGroup}
+        />
         <ProjectDefaultsSettings category="project" />
         <ProjectActionsSettings />
         <ProjectRepositoriesSettings members={group.memberProjects} />

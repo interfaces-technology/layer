@@ -989,6 +989,12 @@ function summaryActionPriority(action: ToolGroupAction | T3McpToolSummaryAction)
     case "theme-set":
     case "widget-set":
     case "widget-delete":
+    case "factory-memory-write":
+    case "factory-memory-delete":
+    case "factory-role-set":
+    case "factory-run-start":
+    case "factory-run-checkpoint":
+    case "factory-run-close":
     case "mcp-server-update":
     case "mcp-server-remove":
     case "attachment-prepare":

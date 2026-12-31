@@ -59,6 +59,8 @@ import { withTurnStartLeases, withTurnStartReservation } from "../workspace/work
 import { projectFolders } from "../workspace/WorkspaceFolders.ts";
 import * as GitWorkflowService from "../git/GitWorkflowService.ts";
 import type * as ProjectService from "../project/ProjectService.ts";
+import * as Factory from "../factory/FactoryService.ts";
+import { formatFactoryBriefing } from "../factory/factoryBriefing.ts";
 import * as ProjectSetupScriptRunner from "../project/ProjectSetupScriptRunner.ts";
 import * as ProviderAuthService from "../provider/ProviderAuthService.ts";
 import * as ProviderRegistry from "../provider/ProviderRegistry.ts";
@@ -498,6 +500,7 @@ export const layer: Layer.Layer<
     const setupScripts = yield* ProjectSetupScriptRunner.ProjectSetupScriptRunner;
     // Optional so the orchestration core keeps running without the provider registry in tests.
     const providerRegistry = yield* Effect.serviceOption(ProviderRegistry.ProviderRegistry);
+    const factory = yield* Effect.serviceOption(Factory.FactoryService);
     const providerAuth = yield* ProviderAuthService.ProviderAuthService;
     const projectionStore = yield* ProjectionStore.ProjectionStoreV2;
     const providerSessions = yield* ProviderSessionManager.ProviderSessionManagerV2;
@@ -1931,10 +1934,22 @@ export const layer: Layer.Layer<
         session,
       }).pipe(Effect.provideService(ProjectionStore.ProjectionStoreV2, projectionStore));
       // Part of the user text, so every way a turn starts carries it, after the user's own words.
-      const userText =
+      const promptedText =
         run.outputSchema === undefined || goalCommand || isProviderCommand(providerMessage)
           ? promptText
           : `${promptText}\n\n${outputInstructions(run.outputSchema)}`;
+      const factoryBriefing =
+        Option.isSome(factory) &&
+        !goalCommand &&
+        !isProviderCommand(providerMessage) &&
+        !slashCommand
+          ? yield* factory.value.snapshot(projection.thread.projectId).pipe(
+              Effect.map(formatFactoryBriefing),
+              Effect.orElseSucceed(() => null),
+            )
+          : null;
+      const userText =
+        factoryBriefing === null ? promptedText : `${promptedText}\n\n${factoryBriefing}`;
       // A scheduled side session can leave the last visible answer outside the conversation we resume.
       // An undelivered send stays in the retry handoff until a prompt reaches the provider.
       const earlierRuns = projection.runs.filter((source) => source.ordinal < followUp.ordinal);

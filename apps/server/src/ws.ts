@@ -180,6 +180,7 @@ import * as NativeChildWorkQuery from "./orchestration-v2/NativeChildWorkQuery.t
 import * as ServerConfig from "./config.ts";
 import * as EnvironmentTheme from "./environmentTheme.ts";
 import * as HomeWidgets from "./homeWidgets.ts";
+import * as Factory from "./factory/FactoryService.ts";
 import * as Keybindings from "./keybindings.ts";
 import * as ExternalLauncher from "./process/externalLauncher.ts";
 import * as ThreadManagementService from "./orchestration-v2/ThreadManagementService.ts";
@@ -3490,6 +3491,7 @@ const layerWsRpc = (
         const providerSessionManager = yield* ProviderSessionManager.ProviderSessionManagerV2;
         const scheduledTasks = yield* ScheduledTasks.ScheduledTaskService;
         const homeWidgets = yield* HomeWidgets.HomeWidgetService;
+        const factory = yield* Factory.FactoryService;
         const workflows = yield* Workflows.Workflows;
         const workflowDefinitions = yield* WorkflowRuntime.WorkflowDefinitions;
         // The service's messages are built from its own attributes, so they are safe to send.
@@ -4092,6 +4094,14 @@ const layerWsRpc = (
             Effect.annotateCurrentSpan({ "home_widget.id": input.id }).pipe(
               Effect.andThen(homeWidgets.delete(input.id)),
             ),
+          [WS_METHODS.factorySubscribe]: (input) => factory.subscribe(input.projectId),
+          [WS_METHODS.factorySetRole]: (input) => factory.setRole(input),
+          [WS_METHODS.factoryUpsertNote]: (input) =>
+            factory.upsertNote({ ...input, source: "user" }),
+          [WS_METHODS.factoryDeleteNote]: (input) => factory.deleteNote(input),
+          [WS_METHODS.factoryStartRun]: (input) => factory.startRun(input),
+          [WS_METHODS.factoryCheckpointRun]: (input) => factory.checkpointRun(input),
+          [WS_METHODS.factoryCloseRun]: (input) => factory.closeRun({ ...input, source: "user" }),
           [WS_METHODS.scheduledTasksDelete]: (input) =>
             Effect.annotateCurrentSpan({ "scheduled_task.id": input.id }).pipe(
               Effect.andThen(scheduledTasks.delete(input)),
