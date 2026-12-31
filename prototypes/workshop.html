@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layer Workshop · prototype</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --bg: #141414;
+        --panel: #1b1b1b;
+        --panel-2: #222;
+        --line: #2e2e2e;
+        --text: #f2f0ea;
+        --muted: #9a968c;
+        --amber: #e0a23a;
+        --amber-ink: #1a1408;
+        --ok: #7dbe8a;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); }
+      body { font: 14px/1.45 ui-sans-serif, system-ui, sans-serif; }
+      button, textarea { font: inherit; }
+      .app { min-height: 100%; display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+      .top {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        padding: 8px 16px; border-bottom: 1px solid var(--line); background: #171717;
+      }
+      .brand { font-weight: 650; letter-spacing: 0.01em; }
+      .crumb { color: var(--muted); }
+      .spacer { flex: 1; }
+      .chip, .ghost, .primary {
+        border: 1px solid var(--line); background: transparent; color: var(--text);
+        border-radius: 8px; padding: 7px 10px; cursor: pointer;
+      }
+      .primary { background: var(--amber); color: var(--amber-ink); border-color: var(--amber); font-weight: 650; }
+      .primary:disabled { opacity: 0.45; cursor: default; }
+      .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr) 300px; min-height: 0; min-width: 0; }
+      .side, .rail { background: var(--panel); border-right: 1px solid var(--line); padding: 14px; overflow: auto; min-width: 0; }
+      .rail { border-right: 0; border-left: 1px solid var(--line); }
+      h2, h3 { margin: 0 0 10px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); font-weight: 650; }
+      .proj, .agent {
+        width: 100%; text-align: left; background: transparent; color: var(--text);
+        border: 0; border-radius: 8px; padding: 8px 10px; cursor: pointer;
+      }
+      .proj.active, .agent.active { background: #2a2418; }
+      .agent { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+      .agent small { color: var(--muted); }
+      .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--amber); margin-right: 6px; }
+      .main { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+      .thread { flex: 1; overflow: auto; padding: 22px 24px; }
+      .msg { max-width: 640px; margin-bottom: 16px; }
+      .who { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
+      .bubble { background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+      ol.plan { margin: 8px 0 0; padding-left: 18px; }
+      .composer {
+        display: flex; gap: 8px; padding: 12px 16px 16px; border-top: 1px solid var(--line); min-width: 0;
+      }
+      textarea {
+        flex: 1; min-width: 0; resize: none; min-height: 44px; border-radius: 10px;
+        border: 1px solid var(--line); background: #191919; color: var(--text); padding: 10px 12px;
+      }
+      .preview, .stat, .finding {
+        background: var(--panel-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px;
+      }
+      .mini-dash { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+      .mini-dash div { background: #191919; border-radius: 8px; padding: 8px; }
+      .mini-dash b { display: block; font-size: 18px; }
+      .ok { color: var(--ok); }
+      .run {
+        display: none; grid-template-columns: 220px minmax(0, 1fr) 320px; min-height: 0; min-width: 0;
+      }
+      .run.open, .project.open { display: grid; }
+      .project { display: none; min-height: 0; }
+      .criteria label { display: flex; gap: 8px; margin: 8px 0; color: var(--muted); }
+      .actions { display: flex; gap: 8px; margin-top: 12px; }
+      .toast {
+        position: fixed; top: 64px; left: 50%; transform: translateX(-50%);
+        background: #2a2418; border: 1px solid #5a4720; color: var(--text);
+        padding: 10px 14px; border-radius: 10px; display: none;
+      }
+      .toast.show { display: block; }
+      .back { color: var(--text); text-decoration: none; margin-right: 8px; }
+      @media (max-width: 980px) {
+        .shell, .run.open { grid-template-columns: minmax(0, 1fr); }
+        .side, .rail { border: 0; border-bottom: 1px solid var(--line); }
+        .crumb { flex: 1 1 100%; }
+        .hide-sm { display: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <header class="top">
+        <a class="back" href="./index.html">All directions</a>
+        <div class="brand">Layer</div>
+        <div class="crumb" id="crumb">Workshop · Cippus</div>
+        <div class="spacer"></div>
+        <button class="chip hide-sm" type="button">Cloud</button>
+        <button class="chip hide-sm" type="button">Auto</button>
+        <button class="primary" id="approve" type="button">Approve plan</button>
+      </header>
+
+      <section class="project open shell" id="project">
+        <aside class="side">
+          <h2>Projects</h2>
+          <button class="proj active" type="button">Cippus</button>
+          <button class="proj" type="button">PORT</button>
+          <button class="proj" type="button">Layer</button>
+          <h2 style="margin-top:22px">Running agents</h2>
+          <button class="agent" data-open-run type="button"><span><i class="dot"></i>Content Analyst</span><small>Working</small></button>
+          <button class="agent" data-open-run type="button"><span><i class="dot"></i>Dashboard Planner</span><small>Working</small></button>
+          <button class="agent active" data-open-run type="button"><span><i class="dot"></i>UI Implementer</span><small>Working</small></button>
+          <button class="agent" data-open-run type="button"><span><i class="dot"></i>Test Runner</span><small>Running tests</small></button>
+        </aside>
+        <div class="main">
+          <div class="thread" id="thread">
+            <div class="msg">
+              <div class="who">You</div>
+              <div class="bubble">Make the creator dashboard show what is happening with their content.</div>
+            </div>
+            <div class="msg">
+              <div class="who">Coordinator · just now</div>
+              <div class="bubble">
+                Plan: add live content activity to the creator dashboard.
+                <ol class="plan">
+                  <li>Add a content activity feed.</li>
+                  <li>Wire the existing content tracker.</li>
+                  <li>Refresh summary metrics and empty states.</li>
+                </ol>
+              </div>
+            </div>
+          </div>
+          <form class="composer" id="composer">
+            <textarea id="input" placeholder="Add a message or instruction…"></textarea>
+            <button class="primary" type="submit">Send</button>
+          </form>
+        </div>
+        <aside class="rail">
+          <h2>Evidence</h2>
+          <div class="preview">
+            Live preview
+            <div class="mini-dash">
+              <div><small>Published</small><b>128</b></div>
+              <div><small>Views</small><b>24.6k</b></div>
+              <div><small>Engagement</small><b>3.7k</b></div>
+              <div><small>In draft</small><b>23</b></div>
+            </div>
+          </div>
+          <div class="stat"><span class="ok">18 passed</span> · 0 failed<br /><small>Dashboard visibility · 2.4s</small></div>
+          <div class="finding">Review finding<br /><small>Dashboard now reflects real-time content events.</small></div>
+          <button class="ghost" data-open-run type="button">Open run</button>
+        </aside>
+      </section>
+
+      <section class="run" id="run">
+        <aside class="side">
+          <h2>Agent tree</h2>
+          <button class="agent" type="button">Coordinator<small>Done</small></button>
+          <button class="agent" type="button">Research<small>Done</small></button>
+          <button class="agent active" type="button">Implement<small>In progress</small></button>
+          <button class="agent" type="button">Test<small>Waiting</small></button>
+          <button class="agent" type="button">Independent review<small>Waiting</small></button>
+          <button class="ghost" id="back-project" type="button" style="margin-top:16px">Back to project</button>
+        </aside>
+        <div class="main">
+          <div class="thread">
+            <div class="who">Cippus · Dashboard visibility · Building</div>
+            <h3 style="text-transform:none;letter-spacing:0;font-size:22px;color:var(--text);margin:8px 0 14px">Implement the dashboard</h3>
+            <div class="bubble">
+              Bounded brief. Implement the initial dashboard UI for signed-in creators. Include summary metrics, recent activity, and navigation. Use the existing design system.
+            </div>
+            <div class="criteria" style="margin-top:16px">
+              <h2>Acceptance criteria</h2>
+              <label><input type="checkbox" checked /> Dashboard shell renders without errors</label>
+              <label><input type="checkbox" /> Sidebar navigation matches spec</label>
+              <label><input type="checkbox" /> Summary metrics display correctly</label>
+              <label><input type="checkbox" /> Recent activity is populated and sorted</label>
+            </div>
+            <p style="color:var(--muted);margin-top:18px">Activity log is quiet. Agent is preparing the workspace.</p>
+          </div>
+        </div>
+        <aside class="rail">
+          <h2>Artifact review</h2>
+          <div class="preview">
+            Before
+            <div class="mini-dash">
+              <div><small>Projects</small><b>24</b></div>
+              <div><small>Users</small><b>182</b></div>
+            </div>
+          </div>
+          <div class="preview">
+            After
+            <div class="mini-dash">
+              <div><small>Published</small><b>128</b></div>
+              <div><small>Drafts</small><b>23</b></div>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="ghost" id="changes" type="button">Request changes</button>
+            <button class="primary" id="accept" type="button">Accept</button>
+          </div>
+          <p id="run-status" style="color:var(--muted)">Accept marks this artifact complete.</p>
+        </aside>
+      </section>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+      const project = document.getElementById("project");
+      const run = document.getElementById("run");
+      const crumb = document.getElementById("crumb");
+      const approve = document.getElementById("approve");
+      const toast = document.getElementById("toast");
+      const thread = document.getElementById("thread");
+
+      function showToast(text) {
+        toast.textContent = text;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      function openRun() {
+        project.classList.remove("open");
+        run.classList.add("open");
+        crumb.textContent = "Workshop · Run · Dashboard visibility";
+        approve.hidden = true;
+      }
+
+      function openProject() {
+        run.classList.remove("open");
+        project.classList.add("open");
+        crumb.textContent = "Workshop · Cippus";
+        approve.hidden = false;
+      }
+
+      document.querySelectorAll("[data-open-run]").forEach((el) => el.addEventListener("click", openRun));
+      document.getElementById("back-project").addEventListener("click", openProject);
+
+      approve.addEventListener("click", () => {
+        approve.disabled = true;
+        approve.textContent = "Plan approved";
+        showToast("Plan approved. Agents can continue.");
+      });
+
+      document.getElementById("composer").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = document.getElementById("input");
+        const text = input.value.trim();
+        if (!text) return;
+        const msg = document.createElement("div");
+        msg.className = "msg";
+        msg.innerHTML = `<div class="who">You</div><div class="bubble"></div>`;
+        msg.querySelector(".bubble").textContent = text;
+        thread.appendChild(msg);
+        input.value = "";
+        thread.scrollTop = thread.scrollHeight;
+      });
+
+      document.getElementById("accept").addEventListener("click", () => {
+        document.getElementById("run-status").textContent = "Accepted. Outcome saved to project memory.";
+        showToast("Artifact accepted.");
+      });
+
+      document.getElementById("changes").addEventListener("click", () => {
+        document.getElementById("run-status").textContent = "Returned to Implement with your notes.";
+        showToast("Changes requested.");
+      });
+    </script>
+  </body>
+</html>

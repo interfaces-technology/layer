@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Layer · HTML prototypes</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --ink: #171717;
+        --muted: #5c5c5c;
+        --line: #e4e0d8;
+        --paper: #f6f3ee;
+        --card: #fffdf9;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--paper); color: var(--ink); }
+      body {
+        font: 16px/1.45 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+        min-height: 100vh;
+      }
+      main { max-width: 1080px; margin: 0 auto; padding: 48px 24px 72px; }
+      .kicker {
+        font: 12px/1.2 ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      h1 { font-size: 42px; line-height: 1.1; margin: 10px 0 12px; font-weight: 600; }
+      .lead { max-width: 40rem; color: var(--muted); margin: 0 0 36px; }
+      .grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      a.card {
+        display: flex; flex-direction: column; min-height: 280px;
+        padding: 22px; text-decoration: none; color: inherit;
+        background: var(--card); border: 1px solid var(--line); border-radius: 16px;
+      }
+      a.card:hover { border-color: #b9b3a7; }
+      .swatch { height: 88px; border-radius: 10px; margin-bottom: 18px; }
+      .workshop { background: #1b1b1b; }
+      .floor { background: #efe8d8; border: 1px solid #ddd4c2; }
+      .studio { background: #f3efe6; border: 1px solid #e4ddd0; }
+      h2 { font-size: 24px; margin: 0 0 8px; }
+      p { margin: 0; color: var(--muted); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 14px; }
+      .go {
+        margin-top: auto; padding-top: 20px;
+        font: 13px/1 ui-sans-serif, system-ui, sans-serif;
+        letter-spacing: 0.04em; text-transform: uppercase;
+      }
+      .note {
+        margin-top: 28px; font: 13px/1.5 ui-sans-serif, system-ui, sans-serif; color: var(--muted);
+      }
+      @media (max-width: 860px) {
+        h1 { font-size: 32px; }
+        .grid { grid-template-columns: 1fr; }
+        a.card { min-height: 0; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="kicker">Layer · design prototypes</div>
+      <h1>Three clickable directions</h1>
+      <p class="lead">
+        Each prototype uses the same request: make the Cippus creator dashboard show what is
+        happening with a creator’s content. Sample data only. Open a direction and walk the loop.
+      </p>
+      <div class="grid">
+        <a class="card" href="./workshop.html">
+          <div class="swatch workshop"></div>
+          <h2>Workshop</h2>
+          <p>Talk to a coordinator. Watch child agents. Review the artifact and evidence.</p>
+          <div class="go">Open Workshop</div>
+        </a>
+        <a class="card" href="./floor.html">
+          <div class="swatch floor"></div>
+          <h2>Factory Floor</h2>
+          <p>See the line from intake to ship. Approve the brief. Accept work into memory.</p>
+          <div class="go">Open Factory Floor</div>
+        </a>
+        <a class="card" href="./studio.html">
+          <div class="swatch studio"></div>
+          <h2>Studio</h2>
+          <p>Start from what to make. Judge the live preview. Keep the factory quiet.</p>
+          <div class="go">Open Studio</div>
+        </a>
+      </div>
+      <p class="note">These are HTML prototypes for design review. They are not the Layer product UI.</p>
+    </main>
+  </body>
+</html>
